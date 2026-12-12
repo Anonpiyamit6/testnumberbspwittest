@@ -1196,10 +1196,12 @@ function assignTieRank(list, scoreOf) {
     });
     return list;
 }
+const isAbsent = s => !(rawTotal(s) > 0);
 function rankProgramRaw(students, program, level) {
     const reserve = RANK_RESERVE[level] || 0;
-    return assignTieRank(students
-        .filter(s => !isPretestOnly(s, level) && String(s.choice_1 || '').trim() === program)
+    const inProg = students.filter(s => !isPretestOnly(s, level) && String(s.choice_1 || '').trim() === program);
+    const absent = inProg.filter(isAbsent).sort(compareExamId).map(s => ({ ...s, rank: '-', status_type: 'fail', status_text: 'ขาดสอบ' }));
+    return assignTieRank(inProg.filter(s => !isAbsent(s))
         .sort(compareRaw)
         .map(s => ({ ...s })), rawTotal)
         .map(s => {
@@ -1208,13 +1210,13 @@ function rankProgramRaw(students, program, level) {
             else if (s.rank <= RANK_MAIN + reserve) { status_type = 'reserve'; status_text = `สำรอง ลำดับที่ ${s.rank - RANK_MAIN}`; }
             else { status_type = 'fail'; status_text = 'ไม่ผ่านเกณฑ์'; }
             return { ...s, status_type, status_text };
-        });
+        }).concat(absent);
 }
 function rawStatusMap(students, level) {
     const map = {};
     Object.keys(quotas[level] || {}).forEach(p => {
         rankProgramRaw(students, p, level).forEach(r => {
-            map[r.__backendId] = r.status_type === 'pass' ? `ตัวจริง ${p}` : (r.status_type === 'reserve' ? `สำรอง ${p} (${r.rank - RANK_MAIN})` : 'ไม่ผ่านเกณฑ์');
+            map[r.__backendId] = r.status_type === 'pass' ? `ตัวจริง ${p}` : (r.status_type === 'reserve' ? `สำรอง ${p} (${r.rank - RANK_MAIN})` : r.status_text);
         });
     });
     return map;
@@ -1362,7 +1364,7 @@ function renderSubjectView(allStudents) {
         <div class="flex flex-wrap gap-2 px-5 py-3 border-b border-gray-50 bg-gray-50/50">${chip('all', 'ทั้งหมด', allRanked.length)}${chip('gold', '🥇 ทอง', count('gold'))}${chip('silver', '🥈 เงิน', count('silver'))}${chip('bronze', '🥉 ทองแดง', count('bronze'))}${chip('join', '📜 เข้าร่วม', count('join'))}${zero ? chip('none', 'ไม่มีคะแนน', zero) : ''}</div>
         <div class="overflow-x-auto"><table class="w-full text-sm">
             <thead><tr class="bg-gray-50 text-gray-500 text-xs"><th class="p-3 text-center w-16">ลำดับ</th><th class="p-3 text-left">รหัสสอบ</th><th class="p-3 text-left">ชื่อ-นามสกุล</th><th class="p-3 text-left hidden md:table-cell">โรงเรียนเดิม</th><th class="p-3 text-left">โครงการ</th><th class="p-3 text-center">คะแนน</th><th class="p-3 text-center">เหรียญ</th></tr></thead>
-            <tbody>${ranked.length ? ranked.map(r => `<tr class="border-t border-gray-50"><td class="p-3 text-center font-bold text-gray-700">${r.drank}</td><td class="p-3">${r.s.exam_id}</td><td class="p-3 font-medium text-gray-800">${r.s.full_name}</td><td class="p-3 text-gray-500 hidden md:table-cell">${r.s.previous_school || '-'}</td><td class="p-3">${r.s.choice_1 || '-'}</td><td class="p-3 text-center font-bold text-purple-700">${r.v}</td><td class="p-3 text-center">${badge(r.medal)}</td></tr>`).join('') : '<tr><td colspan="7" class="p-8 text-center text-gray-400">ไม่มีข้อมูล</td></tr>'}</tbody>
+            <tbody>${ranked.length ? ranked.map(r => `<tr class="border-t border-gray-50"><td class="p-3 text-center font-bold text-gray-700">${r.v > 0 ? r.drank : '-'}</td><td class="p-3">${r.s.exam_id}</td><td class="p-3 font-medium text-gray-800">${r.s.full_name}</td><td class="p-3 text-gray-500 hidden md:table-cell">${r.s.previous_school || '-'}</td><td class="p-3">${r.s.choice_1 || '-'}</td><td class="p-3 text-center font-bold text-purple-700">${r.v}</td><td class="p-3 text-center">${badge(r.medal)}</td></tr>`).join('') : '<tr><td colspan="7" class="p-8 text-center text-gray-400">ไม่มีข้อมูล</td></tr>'}</tbody>
         </table></div>
     </div>`;
 }
@@ -1380,7 +1382,7 @@ function exportSubjectExcel() {
         const rows = [[`${x.key === 'total' ? 'คะแนนรวม' : 'คะแนนวิชา' + x.name} (เต็ม ${x.max}) ระดับชั้น ${grade} ${progName}`], [medalRuleText(x, ranked.cuts, ranked)],
             [`ทอง ${cnt('gold')} คน · เงิน ${cnt('silver')} คน · ทองแดง ${cnt('bronze')} คน · เข้าร่วม ${cnt('join')} คน`], [],
             ['ลำดับ', 'รหัสสอบ', 'ชื่อ-นามสกุล', 'โรงเรียนเดิม', 'โครงการ', `คะแนน (${x.max})`, 'เหรียญ']];
-        ranked.forEach(r => rows.push([r.drank, r.s.exam_id, r.s.full_name, r.s.previous_school || '', r.s.choice_1 || '', r.v, MEDALS[r.medal].name]));
+        ranked.forEach(r => rows.push([r.v > 0 ? r.drank : '-', r.s.exam_id, r.s.full_name, r.s.previous_school || '', r.s.choice_1 || '', r.v, MEDALS[r.medal].name]));
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [{ wch: 7 }, { wch: 10 }, { wch: 32 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 14 }];
         XLSX.utils.book_append_sheet(wb, ws, x.name);
@@ -1458,6 +1460,7 @@ function renderRankingView(allStudents) {
         });
         // รันเลขลำดับภาพรวม
         assignTieRank(renderList, x => x.display_score);
+        renderList.forEach(x => { if (!(x.display_score > 0)) { x.rank = '-'; if (x.status_text !== 'Pre-test') { x.status_text = 'ขาดสอบ'; x.got_program = 'ขาดสอบ'; } } });
         for (let i = 0; i < renderList.length; i++) {
             
             // สีสถานะ
@@ -1537,7 +1540,7 @@ function renderRankingView(allStudents) {
                 <tbody class="divide-y divide-gray-50 text-sm">
                     ${renderList.length > 0 ? renderList.map(s => `
                     <tr class="hover:bg-gray-50 transition-colors ${s.status_type === 'pass' ? 'bg-green-50/30' : (s.status_type === 'reserve' ? 'bg-orange-50/30' : '')}">
-                        <td class="px-4 py-3 text-center font-bold text-gray-500">#${s.rank}</td>
+                        <td class="px-4 py-3 text-center font-bold text-gray-500">${s.rank === '-' ? '-' : '#' + s.rank}</td>
                         <td class="px-4 py-3">
                             <div class="font-bold text-gray-700">${s.exam_id}</div>
                             <div class="text-xs text-gray-500">${s.full_name}</div>
@@ -1627,6 +1630,7 @@ function exportToWord() {
             if (Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) >= 0.00001) currentRank++;
             dataList[i].rank = currentRank;
         } else { dataList[i].rank = 1; }
+        if (!(dataList[i].score_to_show > 0)) dataList[i].rank = '-';
         
         if (!isPretestMode && !isFilteredMode && rankingTab !== 'all') {
             if (dataList[i].is_real) dataList[i].status_text = 'ผ่านเกณฑ์โครงการ';
@@ -1682,7 +1686,7 @@ function exportToWord() {
                 <td style="text-align:center;">${s.exam_id}</td>
                 <td>${s.full_name}</td>
                 <td>${s.previous_school || '-'}</td>
-                <td style="text-align:center;">${s.program_ranked ? s.status_text : ''}</td>
+                <td style="text-align:center;">${s.program_ranked ? s.status_text : (s.score_to_show > 0 ? '' : 'ขาดสอบ')}</td>
             </tr>
         `).join('');
     }
@@ -2690,6 +2694,7 @@ function exportRankingToExcel() {
             if (Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) >= 0.00001) currentRank++;
             dataList[i].rank = currentRank;
         } else { dataList[i].rank = 1; }
+        if (!(dataList[i].score_to_show > 0)) dataList[i].rank = '-';
     }
     }
 
