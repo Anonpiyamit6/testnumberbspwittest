@@ -309,12 +309,22 @@ return { isOk: false, error: { message: res.message } };
             </div>
 
             <div id="view-score" class="hidden">
+                <div class="mb-4">
+                    <p class="font-bold text-gray-700 text-sm mb-2">1) ไฟล์นี้เป็นคะแนนวิชาอะไร?</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="score-subject-picker">
+                        <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="science_score" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">วิทยาศาสตร์</span><span class="text-xs text-gray-500">เต็ม 30</span></label>
+                        <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="math_score" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">คณิตศาสตร์</span><span class="text-xs text-gray-500">เต็ม 30</span></label>
+                        <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="english_score" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">ภาษาอังกฤษ</span><span class="text-xs text-gray-500">เต็ม 40</span></label>
+                        <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="all" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">ครบ 3 วิชา</span><span class="text-xs text-gray-500">ไฟล์แบบเดิม</span></label>
+                    </div>
+                    <p class="font-bold text-gray-700 text-sm mt-4">2) เลือกไฟล์คะแนน</p>
+                </div>
                 <div class="border-2 border-dashed border-purple-200 bg-purple-50/30 rounded-2xl p-6 md:p-10 text-center hover:bg-purple-50 transition-colors cursor-pointer" id="drop-zone-score">
                     <div class="w-16 h-16 bg-purple-100 text-purple-500 rounded-full flex items-center justify-center mx-auto mb-4"><svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg></div>
-                    <label for="excel-upload-score" class="cursor-pointer block"><span class="block text-lg font-bold text-purple-700">เลือกไฟล์ Excel (คะแนน)</span><span class="block text-sm text-purple-500 mt-1">.xlsx หรือ .xls</span><input id="excel-upload-score" type="file" class="hidden" accept=".xlsx, .xls" onchange="handleExcelUpload(this, 'score')"></label>
+                    <label for="excel-upload-score" class="cursor-pointer block"><span class="block text-lg font-bold text-purple-700">เลือกไฟล์คะแนน</span><span class="block text-sm text-purple-500 mt-1">.xlsx, .xls หรือ .csv</span><input id="excel-upload-score" type="file" class="hidden" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(this, 'score')"></label>
                 </div>
                 <div class="mt-6 bg-purple-50 p-6 rounded-2xl border border-purple-100">
-                    <h4 class="font-bold text-purple-700 mb-2">คำแนะนำไฟล์คะแนน</h4><ul class="text-sm text-purple-800 space-y-1 ml-7 list-disc"><li>A: รหัสสอบ (ตรงกับในระบบ)</li><li>B: วิทยาศาสตร์ (เต็ม 30)</li><li>C: คณิตศาสตร์ (เต็ม 30)</li><li>D: ภาษาอังกฤษ (เต็ม 40)</li></ul>
+                    <h4 class="font-bold text-purple-700 mb-2">คำแนะนำไฟล์คะแนน</h4><p class="text-sm text-purple-800 mb-1"><b>ไฟล์ทีละวิชา</b> (เช่น ไฟล์จากเครื่องตรวจข้อสอบ): ระบบหาคอลัมน์ <b>รหัสผู้สอบ / รหัสสอบ</b> และคอลัมน์ <b>คะแนน</b> ให้เอง แล้วใส่คะแนนลงช่องวิชาที่เลือก วิชาอื่นไม่ถูกแตะ</p><p class="text-sm text-purple-800"><b>ไฟล์ครบ 3 วิชา</b>: A: รหัสสอบ · B: วิทย์ (30) · C: คณิต (30) · D: อังกฤษ (40)</p>
                 </div>
                 <div id="score-preview-area" class="mt-6 hidden">
                     <div class="flex justify-between items-center mb-3"><h4 class="font-bold text-gray-700 text-sm">ข้อมูลคะแนน (<span id="score-count">0</span> คน)</h4><button type="button" onclick="confirmExcelImport('score')" class="px-4 py-2 bg-purple-500 text-white rounded-lg font-bold text-sm shadow-md hover:bg-purple-600">อัปเดตคะแนน</button></div>
@@ -1900,7 +1910,131 @@ function parseStudentWorkbook(workbook) {
     return { list, dup: 0, layout: 'ตามลำดับคอลัมน์ A–F', sheet: workbook.SheetNames[0] };
 }
 
+
+// ===== นำเข้าคะแนนทีละวิชา (จับรหัสสอบ + คอลัมน์คะแนน) =====
+const SCORE_SUBJECTS = { science_score: { name: 'วิทยาศาสตร์', max: 30 }, math_score: { name: 'คณิตศาสตร์', max: 30 }, english_score: { name: 'ภาษาอังกฤษ', max: 40 } };
+let scoreSubject = null, scoreFileRows = null, scoreFileName = '', scoreFileInfo = '';
+function setScoreSubject(v) {
+    scoreSubject = v;
+    document.querySelectorAll('#score-subject-picker .score-subj').forEach(l => {
+        const on = l.querySelector('input').value === v;
+        l.classList.toggle('border-purple-500', on); l.classList.toggle('bg-purple-50', on); l.classList.toggle('text-purple-700', on);
+    });
+    if (scoreFileRows) renderScorePreview();
+}
+function decodeScoreFile(buf, name) {
+    if (/\.csv$/i.test(name)) {
+        let text;
+        try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+        catch (e) { text = new TextDecoder('windows-874').decode(buf); } // ไฟล์ภาษาไทยแบบเก่า (TIS-620)
+        return XLSX.read(text.replace(/^﻿/, ''), { type: 'string', raw: true });
+    }
+    return XLSX.read(new Uint8Array(buf), { type: 'array' });
+}
+const cleanCell = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+const isExamId = v => /^\d{4,}$/.test(cleanCell(v).replace(/^'/, ''));
+function parseScoreRows(rows) {
+    // หาแถวหัวตาราง: มีคำว่า "รหัส" และ "คะแนน"
+    let idCol = -1, scoreCol = -1, nameCols = [], absentCol = -1;
+    for (let i = 0; i < Math.min(rows.length, 30); i++) {
+        const h = rows[i].map(cleanCell);
+        const id = h.findIndex(x => /รหัส(ผู้)?สอบ|เลขประจำตัวสอบ|รหัสนักเรียน|exam/i.test(x));
+        if (id < 0) continue;
+        let sc = -1;
+        h.forEach((x, j) => { if (/^(คะแนน(รวม)?|รวม|total|score)$/i.test(x)) sc = j; });
+        if (sc < 0) h.forEach((x, j) => { if (/คะแนน|score/i.test(x)) sc = j; });
+        if (sc < 0) continue;
+        idCol = id; scoreCol = sc;
+        h.forEach((x, j) => { if (/ชื่อ|สกุล|name/i.test(x)) nameCols.push(j); });
+        break;
+    }
+    let mode = 'หัวคอลัมน์';
+    if (idCol < 0) { idCol = 0; scoreCol = 1; mode = 'ไม่มีหัวคอลัมน์: A = รหัสสอบ, B = คะแนน'; }
+    const list = [], seen = {}; let dup = 0;
+    rows.forEach(r => {
+        const id = cleanCell(r[idCol]).replace(/^'/, '');
+        if (!isExamId(id)) return;
+        const name = nameCols.map(j => cleanCell(r[j])).filter(Boolean).join(' ');
+        const rawScore = cleanCell(r[scoreCol]);
+        const score = rawScore === '' ? NaN : parseFloat(rawScore);
+        if (seen[id]) { dup++; return; }
+        seen[id] = 1;
+        list.push({ exam_id: id, score, name, absent: /\(ขาด\)|ขาดสอบ/.test(r.map(cleanCell).join(' ')) });
+    });
+    return { list, dup, mode, scoreHeader: rows.find(r => r.length > scoreCol) ? '' : '' };
+}
+function parseScoreAllRows(rows) {
+    const list = [];
+    rows.forEach(r => { const id = cleanCell(r[0]).replace(/^'/, ''); if (isExamId(id)) list.push({ exam_id: id, science_score: parseFloat(r[1]) || 0, math_score: parseFloat(r[2]) || 0, english_score: parseFloat(r[3]) || 0 }); });
+    return list;
+}
+function handleScoreFile(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            const wb = decodeScoreFile(e.target.result, file.name);
+            scoreFileRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+            scoreFileName = file.name;
+            renderScorePreview();
+        } catch (err) { showAlert('อ่านไฟล์ไม่ได้', 'กรุณาตรวจสอบว่าเป็นไฟล์ Excel หรือ CSV'); }
+        input.value = '';
+    };
+    reader.readAsArrayBuffer(file);
+}
+function renderScorePreview() {
+    const area = document.getElementById('score-preview-area'), table = document.getElementById('score-preview-table');
+    area.classList.remove('hidden');
+    scoreDataCache = [];
+    if (!scoreSubject) {
+        document.getElementById('score-count').textContent = 0;
+        table.innerHTML = `<tbody><tr><td class="p-3 text-sm font-bold text-red-600 bg-red-50">อ่านไฟล์ "${scoreFileName}" แล้ว · กรุณาเลือกวิชาในข้อ 1) ด้านบนก่อน</td></tr></tbody>`;
+        return;
+    }
+    const byExam = {}; studentsData.forEach(s => { const k = String(s.exam_id || '').trim(); if (k && !byExam[k]) byExam[k] = s; });
+    if (scoreSubject === 'all') {
+        const list = parseScoreAllRows(scoreFileRows);
+        const found = list.filter(p => byExam[p.exam_id]);
+        const bad = found.filter(p => p.science_score > 30 || p.math_score > 30 || p.english_score > 40);
+        scoreDataCache = bad.length ? [] : found;
+        document.getElementById('score-count').textContent = found.length;
+        table.innerHTML = `<tbody><tr><td colspan="4" class="p-2 text-[12px] font-bold ${bad.length ? 'text-red-600 bg-red-50' : 'text-purple-700 bg-purple-50'}">ครบ 3 วิชา · พบในระบบ ${found.length} คน${list.length - found.length ? ` · ไม่พบรหัสสอบ ${list.length - found.length} คน (ข้าม)` : ''}${bad.length ? ` · คะแนนเกินเต็ม ${bad.length} คน กรุณาแก้ไฟล์ก่อน` : ''}</td></tr></tbody><thead><tr class="bg-gray-100"><th class="p-1">รหัส</th><th class="p-1">วิทย์</th><th class="p-1">คณิต</th><th class="p-1">อังกฤษ</th></tr></thead><tbody>` + found.slice(0, 5).map(p => `<tr><td class="p-1">${p.exam_id}</td><td class="p-1">${p.science_score}</td><td class="p-1">${p.math_score}</td><td class="p-1">${p.english_score}</td></tr>`).join('') + `</tbody>`;
+        return;
+    }
+    const subj = SCORE_SUBJECTS[scoreSubject];
+    const parsed = parseScoreRows(scoreFileRows);
+    const notFound = [], over = [], blank = [], changes = [];
+    let overwrite = 0, absent = 0;
+    parsed.list.forEach(p => {
+        const st = byExam[p.exam_id];
+        if (!st) { notFound.push(p.exam_id); return; }
+        if (isNaN(p.score)) { blank.push(p.exam_id); return; }
+        if (p.score < 0 || p.score > subj.max) { over.push(p.exam_id + ' (' + p.score + ')'); return; }
+        if (p.absent) absent++;
+        const old = parseFloat(st[scoreSubject]) || 0;
+        if (old && old !== p.score) overwrite++;
+        // ส่งคะแนนวิชาอื่นค่าเดิมไปด้วย เพื่อไม่ให้ถูกล้าง
+        const row = { exam_id: p.exam_id, science_score: parseFloat(st.science_score) || 0, math_score: parseFloat(st.math_score) || 0, english_score: parseFloat(st.english_score) || 0 };
+        row[scoreSubject] = p.score;
+        changes.push({ row, name: st.full_name || p.name, old, score: p.score });
+    });
+    if (!over.length) scoreDataCache = changes.map(c => c.row);
+    window.scoreImportSummary = `วิชา${subj.name} ${changes.length} คน` + (overwrite ? ` (เขียนทับคะแนนเดิม ${overwrite} คน)` : '');
+    document.getElementById('score-count').textContent = changes.length;
+    const msgs = [`<b>วิชา${subj.name}</b> (เต็ม ${subj.max}) · อ่านจาก${parsed.mode} · พบในระบบ <b>${changes.length}</b> คน`];
+    if (absent) msgs.push(`ขาดสอบ ${absent} คน (ได้ 0)`);
+    if (overwrite) msgs.push(`<span class="text-amber-600">จะเขียนทับคะแนนเดิม ${overwrite} คน</span>`);
+    if (parsed.dup) msgs.push(`รหัสซ้ำในไฟล์ ${parsed.dup} แถว (ใช้แถวแรก)`);
+    if (notFound.length) msgs.push(`<span class="text-red-600">ไม่พบรหัสสอบในระบบ ${notFound.length} คน (ข้าม): ${notFound.slice(0, 8).join(', ')}${notFound.length > 8 ? ' …' : ''}</span>`);
+    if (blank.length) msgs.push(`<span class="text-red-600">ช่องคะแนนว่าง ${blank.length} คน (ข้าม)</span>`);
+    if (over.length) msgs.push(`<span class="text-red-600 font-bold">คะแนนเกิน ${subj.max} หรือติดลบ ${over.length} คน: ${over.slice(0, 5).join(', ')} · ตรวจว่าเลือกวิชาถูกไหม แล้วแก้ไฟล์ก่อน (ยังบันทึกไม่ได้)</span>`);
+    if (!parsed.list.length) msgs.push(`<span class="text-red-600 font-bold">ไม่พบรหัสสอบในไฟล์เลย</span>`);
+    table.innerHTML = `<tbody><tr><td colspan="4" class="p-2 text-[12px] bg-purple-50 text-purple-800 leading-relaxed">${msgs.join('<br>')}</td></tr></tbody>` +
+        `<thead><tr class="bg-gray-100"><th class="p-1">รหัส</th><th class="p-1">ชื่อ</th><th class="p-1">คะแนนเดิม</th><th class="p-1">คะแนนใหม่</th></tr></thead><tbody>` +
+        changes.slice(0, 5).map(c => `<tr><td class="p-1">${c.row.exam_id}</td><td class="p-1">${c.name}</td><td class="p-1 text-gray-400">${c.old}</td><td class="p-1 font-bold text-purple-700">${c.score}</td></tr>`).join('') + `</tbody>`;
+}
 function handleExcelUpload(input, type) {
+    if(type === 'score') return handleScoreFile(input);
     if(!input.files[0]) return;
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -2022,8 +2156,10 @@ function confirmExcelImport(type) {
             if (res.ok) { closeModal(); showAlert('สำเร็จ', importPlanText(plan)); }
             else showAlert('ผิดพลาด', res.message || `บันทึกไม่สำเร็จ ${res.failed} คน กรุณานำเข้าไฟล์เดิมอีกครั้ง ระบบจะทำเฉพาะส่วนที่ยังขาด`);
         }); 
+    } else if(type === 'score' && scoreDataCache.length === 0) {
+        showAlert('ยังบันทึกไม่ได้', scoreSubject ? 'ไม่มีคะแนนที่บันทึกได้ กรุณาดูข้อความสีแดงในตารางตัวอย่าง' : 'กรุณาเลือกวิชาและไฟล์คะแนนก่อน');
     } else if(type === 'score' && scoreDataCache.length > 0) { 
-        showConfirm('ยืนยัน', `อัปเดตคะแนน ${scoreDataCache.length} รายการ?`, () => { 
+        showConfirm('ยืนยันอัปเดตคะแนน', scoreSubject === 'all' ? `อัปเดตคะแนน 3 วิชา ${scoreDataCache.length} คน?` : `อัปเดต${window.scoreImportSummary}? (วิชาอื่นคงเดิม)`, () => { 
             showLoading('กำลังอัปเดตคะแนน...'); 
             window.dataSdk.updateScoresBulk(scoreDataCache).then(res => { 
                 setTimeout(() => { 
