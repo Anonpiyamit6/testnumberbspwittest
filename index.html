@@ -1708,6 +1708,9 @@ function handleSingleSubmit(e) {
         total_score: scores.reduce((a,b)=>a+b,0)
     };
     
+    if (formMode === 'create' && studentsData.some(x => String(x.exam_id).trim() === String(data.exam_id).trim())) {
+        return showAlert('รหัสสอบซ้ำ', `มีรหัสสอบ ${data.exam_id} ในระบบแล้ว ถ้าต้องการแก้ไข ให้กดปุ่มแก้ไขที่รายชื่อนักเรียนคนนั้น`);
+    }
     showLoading('กำลังบันทึก...');
     const action = formMode === 'create' ? window.dataSdk.create(data) : (data.__backendId = document.getElementById('student-backend-id').value, window.dataSdk.update(data));
     
@@ -1724,7 +1727,7 @@ function handleSingleSubmit(e) {
     });
 }
 function addMultipleRow() { const tr = document.createElement('tr'); tr.className = 'bg-white border-b hover:bg-gray-50'; tr.innerHTML = `<td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-national-id text-xs" placeholder="บัตรฯ"></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-exam-id text-xs" placeholder="รหัส"></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-name text-xs" placeholder="ชื่อ"></td><td class="p-2"><select class="w-full border rounded px-2 py-1 multi-grade text-xs"><option value="p6">ป.6</option><option value="p5">ป.5</option><option value="p4">ป.4</option><option value="m3">ม.3</option></select></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-school text-xs" placeholder="รร."></td><td class="p-2"><select class="w-full border rounded px-2 py-1 multi-choice text-xs"><option value="">-</option><option value="EIS">EIS</option><option value="GATE">GATE</option><option value="S&M">S&M</option><option value="SME">SME</option></select></td><td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-500 font-bold">x</button></td>`; document.getElementById('multiple-tbody').appendChild(tr); }
-function handleMultipleSubmit() { const rows = document.querySelectorAll('#multiple-tbody tr'); const bulkData = []; rows.forEach(row => { const nid = row.querySelector('.multi-national-id').value.trim(); const id = row.querySelector('.multi-exam-id').value.trim(); const name = row.querySelector('.multi-name').value.trim(); if(id && name) bulkData.push({ exam_id: id, national_id: nid, full_name: name, grade_level: row.querySelector('.multi-grade').value, previous_school: row.querySelector('.multi-school').value.trim(), choice_1: row.querySelector('.multi-choice').value, choice_2: '', choice_3: '', thai_score:0, math_score:0, science_score:0, english_score:0, aptitude_score:0, total_score:0, rank:0 }); }); if(bulkData.length === 0) return showAlert('แจ้งเตือน', 'กรุณากรอกข้อมูลอย่างน้อย 1 รายการ'); showConfirm('ยืนยัน', `เพิ่ม ${bulkData.length} รายการ?`, () => { showLoading('กำลังบันทึก...'); window.dataSdk.createBulk(bulkData).then(res => { setTimeout(() => { hideLoading(); if(res.isOk) { closeModal(); showAlert('สำเร็จ', 'บันทึกเรียบร้อย'); } else { showAlert('ผิดพลาด', res.error.message); } }, 500); }); }); }
+function handleMultipleSubmit() { const rows = document.querySelectorAll('#multiple-tbody tr'); const bulkData = []; rows.forEach(row => { const nid = row.querySelector('.multi-national-id').value.trim(); const id = row.querySelector('.multi-exam-id').value.trim(); const name = row.querySelector('.multi-name').value.trim(); if(id && name) bulkData.push({ exam_id: id, national_id: nid, full_name: name, grade_level: row.querySelector('.multi-grade').value, previous_school: row.querySelector('.multi-school').value.trim(), choice_1: row.querySelector('.multi-choice').value, choice_2: '', choice_3: '', thai_score:0, math_score:0, science_score:0, english_score:0, aptitude_score:0, total_score:0, rank:0 }); }); if(bulkData.length === 0) return showAlert('แจ้งเตือน', 'กรุณากรอกข้อมูลอย่างน้อย 1 รายการ'); const plan = planStudentImport(bulkData); if (!plan.toCreate.length && !plan.toUpdate.length) return showAlert('ไม่มีอะไรต้องเปลี่ยน', 'รหัสสอบทั้งหมดมีข้อมูลในระบบครบแล้ว'); showConfirm('ยืนยัน', importPlanText(plan), async () => { const res = await runStudentImport(plan); hideLoading(); if (res.ok) { closeModal(); showAlert('สำเร็จ', importPlanText(plan)); } else showAlert('ผิดพลาด', res.message || `บันทึกไม่สำเร็จ ${res.failed} คน`); }); }
 
 // ===== อ่านไฟล์รายชื่อ: รองรับทั้ง "ชื่อ-นามสกุลรวม" และ "คำนำหน้า / ชื่อ / นามสกุล แยกคอลัมน์" =====
 const KNOWN_PROGRAMS = ['S&M', 'GATE', 'EIS', 'SME'];
@@ -1841,6 +1844,7 @@ function handleExcelUpload(input, type) {
             document.getElementById('excel-preview-table').innerHTML =
                 `<caption class="text-left p-2 text-[11px] text-gray-500 bg-gray-50">ชีต "${parsed.sheet}" · รูปแบบ: ${parsed.layout}${parsed.dup ? ` · ตัดชื่อซ้ำ ${parsed.dup} แถว` : ''}${noProg ? ` · <span class="text-red-500 font-bold">ไม่มีโครงการ ${noProg} คน</span>` : ''}</caption>` +
                 `<thead><tr class="bg-gray-100"><th class="p-1">รหัส</th><th class="p-1">เลขบัตร</th><th class="p-1">ชื่อ-นามสกุล</th><th class="p-1">ชั้น</th><th class="p-1">โรงเรียน</th><th class="p-1">โครงการ</th></tr></thead><tbody>` +
+                `<tr><td colspan="6" class="p-2 text-[12px] font-bold text-lime-700 bg-lime-50">${importPlanText(planStudentImport(excelDataCache))}</td></tr>` +
                 excelDataCache.slice(0,5).map(p=>`<tr><td class="p-1">${p.exam_id}</td><td class="p-1">${p.national_id || '-'}</td><td class="p-1">${p.full_name}</td><td class="p-1">${gName(p.grade_level)}</td><td class="p-1">${p.previous_school}</td><td class="p-1">${p.choice_1 || '-'}</td></tr>`).join('') +
                 `</tbody>`;
         } else if(type === 'score') {
@@ -1885,17 +1889,65 @@ function handleExcelUpload(input, type) {
     };
     reader.readAsArrayBuffer(input.files[0]);
 }
+
+// ===== นำเข้าซ้ำได้: รหัสสอบใหม่ -> เพิ่ม, รหัสสอบที่มีแล้ว -> เติมเฉพาะช่องที่ยังว่าง (ไม่ทับข้อมูลเดิม ไม่แตะคะแนน) =====
+const MERGE_FIELDS = { national_id: 'เลขบัตร', full_name: 'ชื่อ', grade_level: 'ชั้น', previous_school: 'โรงเรียน', choice_1: 'โครงการ' };
+const isBlank = v => v == null || String(v).trim() === '';
+function planStudentImport(rows) {
+    const byExam = {};
+    studentsData.forEach(s => { const k = String(s.exam_id || '').trim(); if (k && !byExam[k]) byExam[k] = s; });
+    const toCreate = [], toUpdate = [];
+    let unchanged = 0;
+    const fieldCount = {};
+    rows.forEach(r => {
+        const cur = byExam[String(r.exam_id).trim()];
+        if (!cur) { toCreate.push(r); return; }
+        const fill = {};
+        Object.keys(MERGE_FIELDS).forEach(f => { if (isBlank(cur[f]) && !isBlank(r[f])) { fill[f] = r[f]; fieldCount[f] = (fieldCount[f] || 0) + 1; } });
+        if (Object.keys(fill).length) {
+            const data = { ...cur, ...fill };
+            delete data.rank;
+            data.id = cur.__backendId;
+            toUpdate.push(data);
+        } else unchanged++;
+    });
+    const fillText = Object.keys(fieldCount).map(f => `${MERGE_FIELDS[f]} ${fieldCount[f]}`).join(', ');
+    return { toCreate, toUpdate, unchanged, fillText };
+}
+function importPlanText(p) {
+    return `เพิ่มใหม่ ${p.toCreate.length} คน · เติมข้อมูลที่ขาด ${p.toUpdate.length} คน${p.fillText ? ` (${p.fillText})` : ''} · มีครบแล้ว ไม่เปลี่ยน ${p.unchanged} คน`;
+}
+async function runStudentImport(p) {
+    let done = 0, failed = 0;
+    if (p.toCreate.length) {
+        showLoading(`กำลังเพิ่มนักเรียนใหม่ ${p.toCreate.length} คน...`);
+        const res = await callApi('createStudentsBulk', { data: p.toCreate });
+        if (!res.success) return { ok: false, message: res.message || 'เพิ่มข้อมูลไม่สำเร็จ' };
+    }
+    const queue = [...p.toUpdate];
+    const worker = async () => {
+        while (queue.length) {
+            const d = queue.shift();
+            try { const r = await callApi('updateStudent', { data: d }); if (!r.success) failed++; } catch (e) { failed++; }
+            done++;
+            showLoading(`กำลังเติมข้อมูลที่ขาด ${done}/${p.toUpdate.length} คน... (ห้ามปิดหน้าจอ)`);
+        }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    showLoading('กำลังโหลดข้อมูลล่าสุด...');
+    await window.dataSdk.refresh();
+    return { ok: failed === 0, failed };
+}
+
 function confirmExcelImport(type) { 
     if(type === 'student' && excelDataCache.length > 0) { 
-        showConfirm('ยืนยัน', `นำเข้า ${excelDataCache.length} รายการ?`, () => { 
-            showLoading('กำลังนำเข้า...'); 
-            window.dataSdk.createBulk(excelDataCache).then(res => { 
-                setTimeout(() => { 
-                    hideLoading(); 
-                    if(res.isOk) { closeModal(); showAlert('สำเร็จ', 'เรียบร้อย'); } 
-                    else { showAlert('ผิดพลาด', res.error.message); } 
-                }, 500); 
-            }); 
+        const plan = planStudentImport(excelDataCache);
+        if (!plan.toCreate.length && !plan.toUpdate.length) return showAlert('ไม่มีอะไรต้องเปลี่ยน', `นักเรียนทั้ง ${plan.unchanged} คนในไฟล์ มีข้อมูลในระบบครบแล้ว`);
+        showConfirm('ยืนยันนำเข้า', importPlanText(plan) + ' (ข้อมูลเดิมและคะแนนไม่ถูกเขียนทับ)', async () => { 
+            const res = await runStudentImport(plan);
+            hideLoading();
+            if (res.ok) { closeModal(); showAlert('สำเร็จ', importPlanText(plan)); }
+            else showAlert('ผิดพลาด', res.message || `บันทึกไม่สำเร็จ ${res.failed} คน กรุณานำเข้าไฟล์เดิมอีกครั้ง ระบบจะทำเฉพาะส่วนที่ยังขาด`);
         }); 
     } else if(type === 'score' && scoreDataCache.length > 0) { 
         showConfirm('ยืนยัน', `อัปเดตคะแนน ${scoreDataCache.length} รายการ?`, () => { 
