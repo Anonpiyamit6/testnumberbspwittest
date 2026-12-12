@@ -304,7 +304,7 @@ return { isOk: false, error: { message: res.message } };
                 </div>
                 <div id="excel-preview-area" class="mt-6 hidden">
                     <div class="flex justify-between items-center mb-3"><h4 class="font-bold text-gray-700 text-sm">ข้อมูล (<span id="excel-count">0</span> คน)</h4><button type="button" onclick="confirmExcelImport('student')" class="px-4 py-2 btn-primary rounded-lg font-bold text-sm shadow-md">ยืนยัน</button></div>
-                    <div class="overflow-auto max-h-48 border border-gray-200 rounded-xl text-xs bg-white"><table class="w-full text-left" id="excel-preview-table"></table></div>
+                    <div id="excel-issues" class="space-y-2 mb-3"></div><div class="overflow-auto max-h-48 border border-gray-200 rounded-xl text-xs bg-white"><table class="w-full text-left" id="excel-preview-table"></table></div>
                 </div>
             </div>
 
@@ -328,7 +328,7 @@ return { isOk: false, error: { message: res.message } };
                 </div>
                 <div id="score-preview-area" class="mt-6 hidden">
                     <div class="flex justify-between items-center mb-3"><h4 class="font-bold text-gray-700 text-sm">ข้อมูลคะแนน (<span id="score-count">0</span> คน)</h4><button type="button" onclick="confirmExcelImport('score')" class="px-4 py-2 bg-purple-500 text-white rounded-lg font-bold text-sm shadow-md hover:bg-purple-600">อัปเดตคะแนน</button></div>
-                    <div class="overflow-auto max-h-48 border border-gray-200 rounded-xl text-xs bg-white"><table class="w-full text-left" id="score-preview-table"></table></div>
+                    <div id="score-issues" class="space-y-2 mb-3"></div><div class="overflow-auto max-h-48 border border-gray-200 rounded-xl text-xs bg-white"><table class="w-full text-left" id="score-preview-table"></table></div>
                 </div>
             </div>
 
@@ -2060,6 +2060,7 @@ function renderScorePreview() {
     scoreDataCache = [];
     if (!scoreSubject) {
         document.getElementById('score-count').textContent = 0;
+        document.getElementById('score-issues').innerHTML = '';
         table.innerHTML = `<tbody><tr><td class="p-3 text-sm font-bold text-red-600 bg-red-50">อ่านไฟล์ "${scoreFileName}" แล้ว · กรุณาเลือกวิชาในข้อ 1) ด้านบนก่อน</td></tr></tbody>`;
         return;
     }
@@ -2067,6 +2068,9 @@ function renderScorePreview() {
     if (scoreSubject === 'all') {
         const list = parseScoreAllRows(scoreFileRows);
         const found = list.filter(p => byExam[p.exam_id]);
+        document.getElementById('score-issues').innerHTML =
+            issueBox('⛔ คะแนนเกินเต็ม', list.filter(p => byExam[p.exam_id] && (p.science_score > 30 || p.math_score > 30 || p.english_score > 40)).map(p => whoText({ exam_id: p.exam_id, full_name: byExam[p.exam_id].full_name }) + ` · วิทย์ ${p.science_score} คณิต ${p.math_score} อังกฤษ ${p.english_score}`), 'red', 'แก้ไฟล์ก่อน (ยังบันทึกไม่ได้)') +
+            issueBox('⚠️ ไม่พบรหัสสอบในระบบ (จะข้าม)', list.filter(p => !byExam[p.exam_id]).map(p => `<b>${p.exam_id}</b>`), 'red');
         const bad = found.filter(p => p.science_score > 30 || p.math_score > 30 || p.english_score > 40);
         scoreDataCache = bad.length ? [] : found;
         document.getElementById('score-count').textContent = found.length;
@@ -2075,35 +2079,58 @@ function renderScorePreview() {
     }
     const subj = SCORE_SUBJECTS[scoreSubject];
     const parsed = parseScoreRows(scoreFileRows);
-    const notFound = [], over = [], blank = [], changes = [];
+    const notFound = [], over = [], blank = [], changes = [], absentL = [], overL = [], nfL = [], owL = [];
     let overwrite = 0, absent = 0;
     parsed.list.forEach(p => {
         const st = byExam[p.exam_id];
-        if (!st) { notFound.push(p.exam_id); return; }
-        if (isNaN(p.score)) { blank.push(p.exam_id); return; }
-        if (p.score < 0 || p.score > subj.max) { over.push(p.exam_id + ' (' + p.score + ')'); return; }
-        if (p.absent) absent++;
+        if (!st) { notFound.push(p.exam_id); nfL.push(whoText(p) + ' <span class="opacity-70">(ชื่อจากไฟล์)</span>'); return; }
+        if (isNaN(p.score)) { blank.push(whoText({ exam_id: p.exam_id, full_name: st.full_name })); return; }
+        if (p.score < 0 || p.score > subj.max) { over.push(p.exam_id + ' (' + p.score + ')'); overL.push(whoText({ exam_id: p.exam_id, full_name: st.full_name }) + ` · ได้ <b>${p.score}</b> (เต็ม ${subj.max})`); return; }
+        if (p.absent) { absent++; absentL.push(whoText({ exam_id: p.exam_id, full_name: st.full_name })); }
         const old = parseFloat(st[scoreSubject]) || 0;
-        if (old && old !== p.score) overwrite++;
+        if (old && old !== p.score) { overwrite++; owL.push(whoText({ exam_id: p.exam_id, full_name: st.full_name }) + ` · ${old} → <b>${p.score}</b>`); }
         // ส่งคะแนนวิชาอื่นค่าเดิมไปด้วย เพื่อไม่ให้ถูกล้าง
         const row = { exam_id: p.exam_id, science_score: parseFloat(st.science_score) || 0, math_score: parseFloat(st.math_score) || 0, english_score: parseFloat(st.english_score) || 0 };
         row[scoreSubject] = p.score;
         changes.push({ row, name: st.full_name || p.name, old, score: p.score });
     });
     if (!over.length) scoreDataCache = changes.map(c => c.row);
+    document.getElementById('score-issues').innerHTML =
+        issueBox('⛔ คะแนนเกินเต็ม / ติดลบ', overL, 'red', 'ตรวจว่าเลือกวิชาถูกไหม แล้วแก้ไฟล์ก่อน (ยังบันทึกไม่ได้)') +
+        issueBox('⚠️ ไม่พบรหัสสอบในระบบ (จะข้าม)', nfL, 'red', 'ตรวจรหัสสอบในไฟล์ หรือเพิ่มนักเรียนคนนี้ในระบบก่อน') +
+        issueBox('⚠️ ช่องคะแนนว่าง (จะข้าม)', blank, 'red') +
+        issueBox('✏️ จะเขียนทับคะแนนเดิม', owL, 'amber') +
+        issueBox('ขาดสอบ (ได้ 0)', absentL, 'gray');
     window.scoreImportSummary = `วิชา${subj.name} ${changes.length} คน` + (overwrite ? ` (เขียนทับคะแนนเดิม ${overwrite} คน)` : '');
     document.getElementById('score-count').textContent = changes.length;
     const msgs = [`<b>วิชา${subj.name}</b> (เต็ม ${subj.max}) · อ่านจาก${parsed.mode} · พบในระบบ <b>${changes.length}</b> คน`];
     if (absent) msgs.push(`ขาดสอบ ${absent} คน (ได้ 0)`);
     if (overwrite) msgs.push(`<span class="text-amber-600">จะเขียนทับคะแนนเดิม ${overwrite} คน</span>`);
     if (parsed.dup) msgs.push(`รหัสซ้ำในไฟล์ ${parsed.dup} แถว (ใช้แถวแรก)`);
-    if (notFound.length) msgs.push(`<span class="text-red-600">ไม่พบรหัสสอบในระบบ ${notFound.length} คน (ข้าม): ${notFound.slice(0, 8).join(', ')}${notFound.length > 8 ? ' …' : ''}</span>`);
+    if (notFound.length) msgs.push(`<span class="text-red-600">ไม่พบรหัสสอบในระบบ ${notFound.length} คน (ข้าม) · ดูรายชื่อด้านบน</span>`);
     if (blank.length) msgs.push(`<span class="text-red-600">ช่องคะแนนว่าง ${blank.length} คน (ข้าม)</span>`);
     if (over.length) msgs.push(`<span class="text-red-600 font-bold">คะแนนเกิน ${subj.max} หรือติดลบ ${over.length} คน: ${over.slice(0, 5).join(', ')} · ตรวจว่าเลือกวิชาถูกไหม แล้วแก้ไฟล์ก่อน (ยังบันทึกไม่ได้)</span>`);
     if (!parsed.list.length) msgs.push(`<span class="text-red-600 font-bold">ไม่พบรหัสสอบในไฟล์เลย</span>`);
     table.innerHTML = `<tbody><tr><td colspan="4" class="p-2 text-[12px] bg-purple-50 text-purple-800 leading-relaxed">${msgs.join('<br>')}</td></tr></tbody>` +
         `<thead><tr class="bg-gray-100"><th class="p-1">รหัส</th><th class="p-1">ชื่อ</th><th class="p-1">คะแนนเดิม</th><th class="p-1">คะแนนใหม่</th></tr></thead><tbody>` +
         changes.slice(0, 5).map(c => `<tr><td class="p-1">${c.row.exam_id}</td><td class="p-1">${c.name}</td><td class="p-1 text-gray-400">${c.old}</td><td class="p-1 font-bold text-purple-700">${c.score}</td></tr>`).join('') + `</tbody>`;
+}
+
+// ===== กล่องรายชื่อสำหรับตรวจสอบก่อนนำเข้า =====
+function issueBox(title, items, tone, note) {
+    if (!items.length) return '';
+    const c = { red: 'border-red-200 bg-red-50 text-red-700', amber: 'border-amber-200 bg-amber-50 text-amber-800', green: 'border-lime-200 bg-lime-50 text-lime-800', gray: 'border-gray-200 bg-gray-50 text-gray-700' }[tone];
+    return `<details ${items.length <= 30 || tone === 'red' ? 'open' : ''} class="rounded-xl border ${c} p-3 text-left"><summary class="font-bold text-sm cursor-pointer">${title} ${items.length} คน</summary>${note ? `<p class="text-xs mt-1 opacity-80">${note}</p>` : ''}<ol class="mt-2 ml-6 list-decimal text-xs grid md:grid-cols-2 gap-x-6 gap-y-0.5 max-h-60 overflow-auto">${items.map(t => `<li>${t}</li>`).join('')}</ol></details>`;
+}
+const whoText = p => `<b>${p.exam_id}</b> ${p.full_name || p.name || '<i>(ไม่มีชื่อ)</i>'}`;
+function renderStudentIssues(list) {
+    const plan = planStudentImport(list);
+    const fillOf = u => { const cur = studentsData.find(s => s.__backendId === u.id) || {}; return Object.keys(MERGE_FIELDS).filter(f => isBlank(cur[f]) && !isBlank(u[f])).map(f => MERGE_FIELDS[f]).join(', '); };
+    document.getElementById('excel-issues').innerHTML =
+        issueBox('⚠️ ไม่มีโครงการ', list.filter(p => !p.choice_1).map(whoText), 'red', 'ตรวจในไฟล์ว่าลืมใส่โครงการหรือไม่ · นำเข้าได้ แล้วค่อยแก้โครงการในระบบภายหลัง') +
+        issueBox('ไม่มีระดับชั้น', list.filter(p => !p.grade_level).map(whoText), 'amber') +
+        issueBox('➕ นักเรียนใหม่ที่จะเพิ่ม', plan.toCreate.map(p => whoText(p) + (p.choice_1 ? ` · ${p.choice_1}` : '')), 'green') +
+        issueBox('✏️ จะเติมข้อมูลที่ขาด', plan.toUpdate.map(u => whoText(u) + ` · เติม: ${fillOf(u)}`), 'amber');
 }
 function handleExcelUpload(input, type) {
     if(type === 'score') return handleScoreFile(input);
@@ -2126,6 +2153,7 @@ function handleExcelUpload(input, type) {
                 `<tr><td colspan="6" class="p-2 text-[12px] font-bold text-lime-700 bg-lime-50">${importPlanText(planStudentImport(excelDataCache))}</td></tr>` +
                 excelDataCache.slice(0,5).map(p=>`<tr><td class="p-1">${p.exam_id}</td><td class="p-1">${p.national_id || '-'}</td><td class="p-1">${p.full_name}</td><td class="p-1">${gName(p.grade_level)}</td><td class="p-1">${p.previous_school}</td><td class="p-1">${p.choice_1 || '-'}</td></tr>`).join('') +
                 `</tbody>`;
+            renderStudentIssues(excelDataCache);
         } else if(type === 'score') {
             // ... (โค้ดเดิม) ...
             scoreDataCache = [];
