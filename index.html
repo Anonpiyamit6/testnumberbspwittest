@@ -242,7 +242,7 @@ return { isOk: false, error: { message: res.message } };
                 <form id="student-form" onsubmit="handleSingleSubmit(event)">
                     <input type="hidden" id="student-backend-id">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-4">
-                        <div><label class="block text-gray-500 text-xs font-bold mb-2 uppercase">เลขบัตรประชาชน (13 หลัก)</label><input type="text" id="form-national-id" class="w-full px-4 py-3 rounded-xl border-gray-200 focus:border-lime-400 input-field" placeholder="00xxxxxxxxxxx" required></div>
+                        <div><label class="block text-gray-500 text-xs font-bold mb-2 uppercase">เลขบัตรประชาชน (13 หลัก)</label><input type="text" id="form-national-id" class="w-full px-4 py-3 rounded-xl border-gray-200 focus:border-lime-400 input-field" placeholder="00xxxxxxxxxxx (เว้นว่างได้)"></div>
                         <div><label class="block text-gray-500 text-xs font-bold mb-2 uppercase">รหัสประจำตัวสอบ</label><input type="text" id="form-exam-id" class="w-full px-4 py-3 rounded-xl border-gray-200 input-field" required></div>
                         <div><label class="block text-gray-500 text-xs font-bold mb-2 uppercase">ระดับชั้น</label><select id="form-grade" class="w-full px-4 py-3 rounded-xl border-gray-200 input-field bg-white"><option value="p4">ประถมศึกษาปีที่ 4</option><option value="p5">ประถมศึกษาปีที่ 5</option><option value="p6">ประถมศึกษาปีที่ 6</option><option value="m1">มัธยมศึกษาปีที่ 1</option><option value="m3">มัธยมศึกษาปีที่ 3</option><option value="m4">มัธยมศึกษาปีที่ 4</option></select></div>
                         <div><label class="block text-gray-500 text-xs font-bold mb-2 uppercase">ชื่อ-นามสกุล</label><input type="text" id="form-name" class="w-full px-4 py-3 rounded-xl border-gray-200 input-field" required></div>
@@ -250,42 +250,18 @@ return { isOk: false, error: { message: res.message } };
                     </div>
 
                     <div class="bg-lime-50/50 p-4 rounded-2xl border border-lime-100 mb-4">
-                        <h3 class="text-sm font-bold text-lime-700 mb-3 uppercase flex items-center gap-2">
+                        <label for="form-choice-1" class="text-sm font-bold text-lime-700 mb-2 flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                            ลำดับโครงการที่เลือก
-                        </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <div>
-                                <label class="text-[10px] text-gray-500 font-bold uppercase mb-1 block">อันดับ 1</label>
-                                <select id="form-choice-1" class="w-full px-3 py-2 rounded-lg border-gray-200 text-sm input-field bg-white">
-                                    <option value="">- ไม่ระบุ -</option>
-                                    <optgroup label="ม.1"><option value="S&M">S&M</option><option value="GATE">GATE</option><option value="EIS">EIS</option></optgroup>
-                                    <optgroup label="ม.4"><option value="SME">SME</option><option value="GATE">GATE</option></optgroup>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-gray-500 font-bold uppercase mb-1 block">อันดับ 2</label>
-                                <select id="form-choice-2" class="w-full px-3 py-2 rounded-lg border-gray-200 text-sm input-field bg-white">
-                                    <option value="">- ไม่ระบุ -</option>
-                                    <optgroup label="ม.1"><option value="S&M">S&M</option><option value="GATE">GATE</option><option value="EIS">EIS</option></optgroup>
-                                    <optgroup label="ม.4"><option value="SME">SME</option><option value="GATE">GATE</option></optgroup>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-gray-500 font-bold uppercase mb-1 block">อันดับ 3</label>
-                                <select id="form-choice-3" class="w-full px-3 py-2 rounded-lg border-gray-200 text-sm input-field bg-white">
-                                    <option value="">- ไม่ระบุ -</option>
-                                    <optgroup label="ม.1"><option value="S&M">S&M</option><option value="GATE">GATE</option><option value="EIS">EIS</option></optgroup>
-                                    <optgroup label="ม.4"><option value="SME">SME</option><option value="GATE">GATE</option></optgroup>
-                                </select>
-                            </div>
-                        </div>
+                            โครงการที่เลือก
+                        </label>
+                        <select id="form-choice-1" class="w-full px-4 py-3 rounded-xl border-gray-200 input-field bg-white"><option value="">- เลือกโครงการ -</option><optgroup label="ม.1"><option value="S&M">S&M</option><option value="GATE">GATE</option><option value="EIS">EIS</option></optgroup><optgroup label="ม.4"><option value="SME">SME</option><option value="GATE">GATE</option></optgroup></select>
+                        <input type="hidden" id="form-choice-2"><input type="hidden" id="form-choice-3">
                     </div>
 
                     <div id="score-section" class="bg-amber-50/50 p-4 md:p-6 rounded-2xl border border-amber-100">
                         <h3 class="text-sm font-bold text-amber-600 mb-4 uppercase">คะแนนสอบ</h3>
                         <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-                            <div><label class="text-xs text-gray-500 font-semibold">วิทยาศาสตร์ (40)</label><input type="number" step="0.01" id="score-science" class="w-full px-3 py-2 rounded-lg border-gray-200 text-center font-bold text-lime-600 input-field"></div>
+                            <div><label class="text-xs text-gray-500 font-semibold">วิทยาศาสตร์ (30)</label><input type="number" step="0.01" id="score-science" class="w-full px-3 py-2 rounded-lg border-gray-200 text-center font-bold text-lime-600 input-field"></div>
                             <div><label class="text-xs text-gray-500 font-semibold">คณิตศาสตร์ (30)</label><input type="number" step="0.01" id="score-math" class="w-full px-3 py-2 rounded-lg border-gray-200 text-center font-bold text-lime-600 input-field"></div>
                             <div><label class="text-xs text-gray-500 font-semibold">ภาษาอังกฤษ (40)</label><input type="number" step="0.01" id="score-english" class="w-full px-3 py-2 rounded-lg border-gray-200 text-center font-bold text-lime-600 input-field"></div>
                         </div>
@@ -300,7 +276,7 @@ return { isOk: false, error: { message: res.message } };
 
             <div id="view-multiple" class="hidden h-full flex flex-col">
                 <div class="flex-1 overflow-auto border border-gray-100 rounded-xl mb-4 shadow-inner bg-gray-50/50">
-                    <table class="w-full text-sm text-left text-gray-500" id="multiple-table"><thead class="text-xs text-gray-500 uppercase bg-gray-100 sticky top-0"><tr><th class="px-2 py-3">เลขบัตร</th><th class="px-2 py-3">รหัส</th><th class="px-2 py-3">ชื่อ</th><th class="px-2 py-3">ชั้น</th><th class="px-2 py-3">รร.</th><th class="px-1 py-3">ลบ</th></tr></thead><tbody id="multiple-tbody" class="bg-white"></tbody></table>
+                    <table class="w-full text-sm text-left text-gray-500" id="multiple-table"><thead class="text-xs text-gray-500 uppercase bg-gray-100 sticky top-0"><tr><th class="px-2 py-3">เลขบัตร</th><th class="px-2 py-3">รหัส</th><th class="px-2 py-3">ชื่อ</th><th class="px-2 py-3">ชั้น</th><th class="px-2 py-3">รร.</th><th class="px-2 py-3">โครงการ</th><th class="px-1 py-3">ลบ</th></tr></thead><tbody id="multiple-tbody" class="bg-white"></tbody></table>
                 </div>
                 <div class="flex justify-between items-center bg-white p-2 rounded-lg gap-2">
                     <button type="button" onclick="addMultipleRow()" class="flex-1 text-lime-600 font-bold bg-lime-50 px-3 py-3 rounded-lg">+ เพิ่มแถว</button>
@@ -314,7 +290,7 @@ return { isOk: false, error: { message: res.message } };
                     <label for="excel-upload-name" class="cursor-pointer block"><span class="block text-lg font-bold text-lime-700">เลือกไฟล์ Excel (รายชื่อ)</span><span class="block text-sm text-lime-500 mt-1">.xlsx หรือ .xls</span><input id="excel-upload-name" type="file" class="hidden" accept=".xlsx, .xls" onchange="handleExcelUpload(this, 'student')"></label>
                 </div>
                 <div class="mt-6 bg-amber-50 p-6 rounded-2xl border border-amber-100">
-                    <h4 class="font-bold text-amber-700 mb-2">คำแนะนำไฟล์ Excel</h4><ul class="text-sm text-amber-800 space-y-1 ml-7 list-disc"><li>A: รหัสสอบ</li><li>B: เลขบัตรฯ (00 ได้)</li><li>C: ชื่อ-นามสกุล</li><li>D: ระดับชั้น (p6, m3)</li><li>E: โรงเรียนปัจจุบัน</li></ul>
+                    <h4 class="font-bold text-amber-700 mb-2">คำแนะนำไฟล์ Excel</h4><p class="text-sm text-amber-800 mb-2">ระบบอ่าน<b>ชื่อหัวคอลัมน์</b>ให้อัตโนมัติ ลำดับคอลัมน์ไม่สำคัญ มีแถวหัวเรื่องหรือหลายห้องสอบในชีตเดียวก็ได้</p><ul class="text-sm text-amber-800 space-y-1 ml-7 list-disc"><li><b>รหัสสอบ</b> / เลขประจำตัว</li><li><b>เลขบัตรประชาชน</b> (เว้นว่างได้)</li><li>ชื่อ: <b>ชื่อ-นามสกุล</b> ช่องเดียว <i>หรือ</i> แยก <b>คำนำหน้า · ชื่อ · นามสกุล</b></li><li><b>ชั้น</b> (ป.6, ม.3 หรือ p6, m3)</li><li><b>โรงเรียน</b></li><li><b>โครงการ</b> หรือ หมายเหตุ (EIS, GATE, S&amp;M, SME)</li></ul><p class="text-xs text-amber-700 mt-2">ถ้าไม่มีหัวคอลัมน์ ระบบจะอ่านตามลำดับ A: รหัสสอบ · B: เลขบัตร · C: ชื่อ-นามสกุล · D: ชั้น · E: โรงเรียน · F: โครงการ</p>
                 </div>
                 <div id="excel-preview-area" class="mt-6 hidden">
                     <div class="flex justify-between items-center mb-3"><h4 class="font-bold text-gray-700 text-sm">ข้อมูล (<span id="excel-count">0</span> คน)</h4><button type="button" onclick="confirmExcelImport('student')" class="px-4 py-2 btn-primary rounded-lg font-bold text-sm shadow-md">ยืนยัน</button></div>
@@ -1747,8 +1723,107 @@ function handleSingleSubmit(e) {
         }, 500);
     });
 }
-function addMultipleRow() { const tr = document.createElement('tr'); tr.className = 'bg-white border-b hover:bg-gray-50'; tr.innerHTML = `<td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-national-id text-xs" placeholder="บัตรฯ"></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-exam-id text-xs" placeholder="รหัส"></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-name text-xs" placeholder="ชื่อ"></td><td class="p-2"><select class="w-full border rounded px-2 py-1 multi-grade text-xs"><option value="p6">ป.6</option><option value="p5">ป.5</option><option value="p4">ป.4</option><option value="m3">ม.3</option></select></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-school text-xs" placeholder="รร."></td><td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-500 font-bold">x</button></td>`; document.getElementById('multiple-tbody').appendChild(tr); }
-function handleMultipleSubmit() { const rows = document.querySelectorAll('#multiple-tbody tr'); const bulkData = []; rows.forEach(row => { const nid = row.querySelector('.multi-national-id').value.trim(); const id = row.querySelector('.multi-exam-id').value.trim(); const name = row.querySelector('.multi-name').value.trim(); if(id && name) bulkData.push({ exam_id: id, national_id: nid, full_name: name, grade_level: row.querySelector('.multi-grade').value, previous_school: row.querySelector('.multi-school').value.trim(), thai_score:0, math_score:0, science_score:0, english_score:0, aptitude_score:0, total_score:0, rank:0 }); }); if(bulkData.length === 0) return showAlert('แจ้งเตือน', 'กรุณากรอกข้อมูลอย่างน้อย 1 รายการ'); showConfirm('ยืนยัน', `เพิ่ม ${bulkData.length} รายการ?`, () => { showLoading('กำลังบันทึก...'); window.dataSdk.createBulk(bulkData).then(res => { setTimeout(() => { hideLoading(); if(res.isOk) { closeModal(); showAlert('สำเร็จ', 'บันทึกเรียบร้อย'); } else { showAlert('ผิดพลาด', res.error.message); } }, 500); }); }); }
+function addMultipleRow() { const tr = document.createElement('tr'); tr.className = 'bg-white border-b hover:bg-gray-50'; tr.innerHTML = `<td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-national-id text-xs" placeholder="บัตรฯ"></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-exam-id text-xs" placeholder="รหัส"></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-name text-xs" placeholder="ชื่อ"></td><td class="p-2"><select class="w-full border rounded px-2 py-1 multi-grade text-xs"><option value="p6">ป.6</option><option value="p5">ป.5</option><option value="p4">ป.4</option><option value="m3">ม.3</option></select></td><td class="p-2"><input type="text" class="w-full border rounded px-2 py-1 multi-school text-xs" placeholder="รร."></td><td class="p-2"><select class="w-full border rounded px-2 py-1 multi-choice text-xs"><option value="">-</option><option value="EIS">EIS</option><option value="GATE">GATE</option><option value="S&M">S&M</option><option value="SME">SME</option></select></td><td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-500 font-bold">x</button></td>`; document.getElementById('multiple-tbody').appendChild(tr); }
+function handleMultipleSubmit() { const rows = document.querySelectorAll('#multiple-tbody tr'); const bulkData = []; rows.forEach(row => { const nid = row.querySelector('.multi-national-id').value.trim(); const id = row.querySelector('.multi-exam-id').value.trim(); const name = row.querySelector('.multi-name').value.trim(); if(id && name) bulkData.push({ exam_id: id, national_id: nid, full_name: name, grade_level: row.querySelector('.multi-grade').value, previous_school: row.querySelector('.multi-school').value.trim(), choice_1: row.querySelector('.multi-choice').value, choice_2: '', choice_3: '', thai_score:0, math_score:0, science_score:0, english_score:0, aptitude_score:0, total_score:0, rank:0 }); }); if(bulkData.length === 0) return showAlert('แจ้งเตือน', 'กรุณากรอกข้อมูลอย่างน้อย 1 รายการ'); showConfirm('ยืนยัน', `เพิ่ม ${bulkData.length} รายการ?`, () => { showLoading('กำลังบันทึก...'); window.dataSdk.createBulk(bulkData).then(res => { setTimeout(() => { hideLoading(); if(res.isOk) { closeModal(); showAlert('สำเร็จ', 'บันทึกเรียบร้อย'); } else { showAlert('ผิดพลาด', res.error.message); } }, 500); }); }); }
+
+// ===== อ่านไฟล์รายชื่อ: รองรับทั้ง "ชื่อ-นามสกุลรวม" และ "คำนำหน้า / ชื่อ / นามสกุล แยกคอลัมน์" =====
+const KNOWN_PROGRAMS = ['S&M', 'GATE', 'EIS', 'SME'];
+function normProgram(v) {
+    const t = String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, '');
+    if (!t) return '';
+    if (t === 'S&M' || t === 'SM' || t === 'S&AMP;M') return 'S&M';
+    return KNOWN_PROGRAMS.includes(t) ? t : '';
+}
+function normGrade(v) {
+    const t = String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, '');
+    if (/^[pm][1-6]$/.test(t)) return t;
+    let m = t.match(/^(ป|ประถม|ประถมศึกษาปีที่|ป\.)\.?(\d)$/); if (m) return 'p' + m[2];
+    m = t.match(/^(ม|มัธยม|มัธยมศึกษาปีที่|ม\.)\.?(\d)$/); if (m) return 'm' + m[2];
+    m = t.match(/(\d)/); if (m && t.includes('ป')) return 'p' + m[1];
+    if (m && t.includes('ม')) return 'm' + m[1];
+    return t;
+}
+function detectHeader(row) {
+    const map = {};
+    row.forEach((cell, i) => {
+        const h = String(cell || '').replace(/\s+/g, '').toLowerCase();
+        if (!h) return;
+        if (map.exam == null && (h.includes('รหัสสอบ') || h.includes('เลขประจำตัวสอบ') || h === 'เลขประจำตัว' || h.includes('เลขที่สอบ') || h.includes('รหัสประจำตัว'))) map.exam = i;
+        else if (map.nid == null && (h.includes('บัตร') || h.includes('ประชาชน'))) map.nid = i;
+        else if (map.prefix == null && h.includes('คำนำหน้า')) map.prefix = i;
+        else if (map.full == null && (h.includes('ชื่อ-นามสกุล') || h.includes('ชื่อ-สกุล') || h.includes('ชื่อนามสกุล') || h.includes('ชื่อสกุล'))) map.full = i;
+        else if (map.last == null && (h.includes('นามสกุล') || h === 'สกุล')) map.last = i;
+        else if (map.first == null && h.startsWith('ชื่อ') && !h.includes('ลายมือ')) map.first = i;
+        else if (map.grade == null && (h.includes('ชั้น') || h.includes('ระดับ'))) map.grade = i;
+        else if (map.school == null && h.includes('โรงเรียน')) map.school = i;
+        else if (map.prog == null && (h.includes('โครงการ') || h.includes('แผนการเรียน') || h.includes('เลือก'))) map.prog = i;
+        else if (map.note == null && h.includes('หมายเหตุ')) map.note = i;
+    });
+    const hasName = map.full != null || map.first != null;
+    return (map.exam != null && hasName) ? map : null;
+}
+function parseStudentSheet(rows) {
+    const out = [];
+    let map = null, dup = 0, layout = '';
+    const seen = {};
+    for (const row of rows) {
+        const h = detectHeader(row);
+        if (h) { map = h; layout = (h.full != null) ? 'ชื่อ-นามสกุลรวมช่องเดียว' : 'แยก คำนำหน้า / ชื่อ / นามสกุล'; continue; }
+        if (!map) continue;
+        const get = k => map[k] == null ? '' : String(row[map[k]] == null ? '' : row[map[k]]).trim();
+        const exam = get('exam').replace(/\s+/g, '');
+        if (!exam || !/^[0-9A-Za-z-]+$/.test(exam)) continue;
+        let name = get('full');
+        if (!name) {
+            const first = get('first'), last = get('last'), prefix = get('prefix');
+            name = (prefix + first + (last ? ' ' + last : '')).trim();
+        }
+        if (!name) continue;
+        const used = new Set(Object.values(map));
+        const prog = normProgram(get('prog')) || normProgram(get('note')) || (row.map((c, ci) => used.has(ci) ? '' : normProgram(c)).find(v => v) || '');
+        const item = {
+            exam_id: exam,
+            national_id: get('nid').replace(/[\s-]/g, ''),
+            full_name: name.replace(/\s+/g, ' '),
+            grade_level: normGrade(get('grade')) || 'p6',
+            previous_school: get('school'),
+            choice_1: prog, choice_2: '', choice_3: '',
+            thai_score:0, math_score:0, science_score:0, english_score:0, aptitude_score:0, total_score:0, rank:0, practical_score:0
+        };
+        if (seen[exam] != null) {
+            dup++;
+            const prev = out[seen[exam]];
+            if (!prev.choice_1 && item.choice_1) out[seen[exam]] = item;
+            continue;
+        }
+        seen[exam] = out.length;
+        out.push(item);
+    }
+    return { list: out, dup, layout };
+}
+function parseStudentWorkbook(workbook) {
+    let best = null;
+    workbook.SheetNames.forEach(name => {
+        const rows = XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, raw: false, defval: '' });
+        const r = parseStudentSheet(rows);
+        if (!best || r.list.length > best.list.length) best = { ...r, sheet: name };
+    });
+    if (best && best.list.length > 0) return best;
+    // ไม่พบหัวตาราง -> อ่านตามตำแหน่งคอลัมน์เดิม A-F
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, raw: false, defval: '' });
+    const list = [];
+    for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (row[0] && row[2]) list.push({
+            exam_id: String(row[0]).trim(), national_id: String(row[1] || '').replace(/[\s-]/g, ''), full_name: String(row[2]).trim(),
+            grade_level: normGrade(row[3]) || 'p6', previous_school: String(row[4] || '').trim(),
+            choice_1: normProgram(row[5]), choice_2: '', choice_3: '',
+            thai_score:0, math_score:0, science_score:0, english_score:0, aptitude_score:0, total_score:0, rank:0, practical_score:0
+        });
+    }
+    return { list, dup: 0, layout: 'ตามลำดับคอลัมน์ A–F', sheet: workbook.SheetNames[0] };
+}
+
 function handleExcelUpload(input, type) {
     if(!input.files[0]) return;
     const reader = new FileReader();
@@ -1757,31 +1832,17 @@ function handleExcelUpload(input, type) {
         const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {header: 1, raw: false, defval: ""});
         
         if(type === 'student') {
-            // ... (โค้ดเดิม) ...
-            excelDataCache = [];
-            for(let i=1; i<jsonData.length; i++) {
-                const row = jsonData[i];
-                if(row[0] && row[2]) {
-                    excelDataCache.push({
-                        exam_id: String(row[0]),
-                        national_id: String(row[1]||''),
-                        full_name: String(row[2]),
-                        grade_level: String(row[3]||'m3').toLowerCase(),
-                        previous_school: String(row[4]||''),
-                        choice_1: String(row[5]||'').trim(),
-                        choice_2: String(row[6]||'').trim(),
-                        choice_3: String(row[7]||'').trim(),
-                        thai_score:0, math_score:0, science_score:0, english_score:0, aptitude_score:0, total_score:0, rank:0, practical_score:0
-                    });
-                }
-            }
+            const parsed = parseStudentWorkbook(workbook);
+            excelDataCache = parsed.list;
+            const gName = g => ({p4:'ป.4',p5:'ป.5',p6:'ป.6',m1:'ม.1',m3:'ม.3',m4:'ม.4'}[g] || g);
+            const noProg = excelDataCache.filter(p => !p.choice_1).length;
             document.getElementById('excel-count').textContent = excelDataCache.length;
             document.getElementById('excel-preview-area').classList.remove('hidden');
-            document.getElementById('excel-preview-table').innerHTML = 
-                `<thead><tr class="bg-gray-100"><th>รหัส</th><th>ชื่อ</th><th>เลือก 1</th></tr></thead><tbody>` + 
-                excelDataCache.slice(0,5).map(p=>`<tr><td>${p.exam_id}</td><td>${p.full_name}</td><td>${p.choice_1}</td></tr>`).join('') + 
+            document.getElementById('excel-preview-table').innerHTML =
+                `<caption class="text-left p-2 text-[11px] text-gray-500 bg-gray-50">ชีต "${parsed.sheet}" · รูปแบบ: ${parsed.layout}${parsed.dup ? ` · ตัดชื่อซ้ำ ${parsed.dup} แถว` : ''}${noProg ? ` · <span class="text-red-500 font-bold">ไม่มีโครงการ ${noProg} คน</span>` : ''}</caption>` +
+                `<thead><tr class="bg-gray-100"><th class="p-1">รหัส</th><th class="p-1">เลขบัตร</th><th class="p-1">ชื่อ-นามสกุล</th><th class="p-1">ชั้น</th><th class="p-1">โรงเรียน</th><th class="p-1">โครงการ</th></tr></thead><tbody>` +
+                excelDataCache.slice(0,5).map(p=>`<tr><td class="p-1">${p.exam_id}</td><td class="p-1">${p.national_id || '-'}</td><td class="p-1">${p.full_name}</td><td class="p-1">${gName(p.grade_level)}</td><td class="p-1">${p.previous_school}</td><td class="p-1">${p.choice_1 || '-'}</td></tr>`).join('') +
                 `</tbody>`;
-        
         } else if(type === 'score') {
             // ... (โค้ดเดิม) ...
             scoreDataCache = [];
