@@ -1372,7 +1372,9 @@ function exportSubjectExcel() {
     const grade = adminTab === 'm1' ? 'ม.1' : 'ม.4';
     const progName = subjectProg === 'all' ? 'ทุกโครงการ' : subjectProg;
     SUBJECT_LIST.forEach(x => {
-        const ranked = subjectRanked(base, x.key).filter(r => !subjectHideZero || r.v > 0);
+        const full = subjectRanked(base, x.key);
+        const ranked = full.filter(r => !subjectHideZero || r.v > 0);
+        ranked.cuts = full.cuts;
         const cnt = k => ranked.filter(r => r.medal === k).length;
         const rows = [[`${x.key === 'total' ? 'คะแนนรวม' : 'คะแนนวิชา' + x.name} (เต็ม ${x.max}) ระดับชั้น ${grade} ${progName}`], [medalRuleText(x, ranked.cuts, ranked)],
             [`ทอง ${cnt('gold')} คน · เงิน ${cnt('silver')} คน · ทองแดง ${cnt('bronze')} คน · เข้าร่วม ${cnt('join')} คน`], [],
