@@ -959,6 +959,7 @@ function renderAdminDashboard() {
                 <button onclick="adminViewMode='manage';renderAdminDashboard();toggleSidebar();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${adminViewMode==='manage' ? 'bg-blue-50 text-blue-700 font-bold border-l-4 border-blue-500 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 font-medium'}"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>รายชื่อผู้สมัคร</button>
                 
                 <button onclick="adminViewMode='ranking';rankingTab='all';renderAdminDashboard();toggleSidebar();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${adminViewMode==='ranking' ? 'bg-amber-50 text-amber-700 font-bold border-l-4 border-amber-500 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 font-medium'}"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>ประกาศผล/จัดลำดับ</button>
+                <button onclick="adminViewMode='subject';renderAdminDashboard();toggleSidebar();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${adminViewMode==='subject' ? 'bg-purple-50 text-purple-700 font-bold border-l-4 border-purple-500 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 font-medium'}"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>คะแนนรายวิชา</button>
 
                 
             </div>
@@ -1020,8 +1021,7 @@ function renderAdminDashboard() {
                         ? renderManageView(displayData, activeData.length) 
                         : (
                             adminViewMode === 'ranking' 
-                            ? renderRankingView(activeData) 
-                            : renderInterviewView(activeData) 
+                            ? renderRankingView(activeData) : (adminViewMode === 'subject' ? renderSubjectView(window.__subjectActive = activeData) : renderInterviewView(activeData)) 
                         )
                     }
                 </div>
@@ -1212,6 +1212,78 @@ function rawStatusMap(students, level) {
     return map;
 }
 
+
+// ===== คะแนนรายวิชา: เรียงจากมากไปน้อย แยกวิชา =====
+const SUBJECT_LIST = [
+    { key: 'science_score', name: 'วิทยาศาสตร์', short: 'วิทย์', max: 30, color: 'emerald' },
+    { key: 'math_score', name: 'คณิตศาสตร์', short: 'คณิต', max: 30, color: 'blue' },
+    { key: 'english_score', name: 'ภาษาอังกฤษ', short: 'อังกฤษ', max: 40, color: 'rose' }
+];
+let subjectTab = 'science_score', subjectProg = 'all', subjectHideZero = false;
+function subjectRanked(list, key) {
+    const sorted = list.slice().sort((a, b) => ((parseFloat(b[key]) || 0) - (parseFloat(a[key]) || 0)) || compareExamId(a, b));
+    let rank = 0, prev = null;
+    return sorted.map((s, i) => { const v = parseFloat(s[key]) || 0; if (v !== prev) { rank = i + 1; prev = v; } return { s, v, rank }; });
+}
+function subjectBase(allStudents) {
+    return allStudents.filter(s => subjectProg === 'all' || s.choice_1 === subjectProg);
+}
+function renderSubjectView(allStudents) {
+    const progs = [...new Set(allStudents.map(s => s.choice_1).filter(Boolean))].sort();
+    if (subjectProg !== 'all' && !progs.includes(subjectProg)) subjectProg = 'all';
+    const base = subjectBase(allStudents);
+    const sub = SUBJECT_LIST.find(x => x.key === subjectTab);
+    const cards = SUBJECT_LIST.map(x => {
+        const vals = base.map(s => parseFloat(s[x.key]) || 0);
+        const top = vals.length ? Math.max(...vals) : 0;
+        const taken = vals.filter(v => v > 0);
+        const avg = taken.length ? (taken.reduce((a, b) => a + b, 0) / taken.length) : 0;
+        const tops = top > 0 ? base.filter(s => (parseFloat(s[x.key]) || 0) === top) : [];
+        const on = x.key === subjectTab;
+        return `<button onclick="subjectTab='${x.key}';renderAdminDashboard();" class="text-left p-5 rounded-2xl border-2 transition-all ${on ? 'border-purple-500 bg-purple-50 shadow-md' : 'border-gray-100 bg-white hover:border-purple-200'}">
+            <div class="flex justify-between items-start"><span class="font-bold text-gray-700">${x.name}</span><span class="text-xs text-gray-400">เต็ม ${x.max}</span></div>
+            <div class="mt-2 flex items-baseline gap-2"><span class="text-xs text-gray-500">สูงสุด</span><span class="font-head text-3xl font-bold text-purple-700">${top}</span><span class="text-xs text-gray-400">เฉลี่ย ${avg.toFixed(2)}</span></div>
+            <div class="mt-2 text-xs text-gray-600 leading-relaxed">${tops.length ? tops.slice(0, 3).map(s => '🏆 ' + s.full_name).join('<br>') + (tops.length > 3 ? `<br>และอีก ${tops.length - 3} คน` : '') : '<span class="text-gray-400">ยังไม่มีคะแนน</span>'}</div>
+        </button>`;
+    }).join('');
+    let ranked = subjectRanked(base, subjectTab);
+    const zero = ranked.filter(r => r.v === 0).length;
+    if (subjectHideZero) ranked = ranked.filter(r => r.v > 0);
+    const medal = r => r.v > 0 && r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '';
+    const progBtn = (val, label) => `<button onclick="subjectProg='${val}';renderAdminDashboard();" class="px-4 py-2 rounded-lg text-sm font-bold ${subjectProg === val ? 'bg-purple-600 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'}">${label}</button>`;
+    return `
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div><h2 class="font-head text-2xl md:text-3xl font-bold text-gray-800">คะแนนรายวิชา ${adminTab === 'm1' ? 'ม.1' : 'ม.4'}</h2><p class="text-sm text-gray-500 mt-1">เรียงจากคะแนนมากไปน้อย · คะแนนเท่ากันได้ลำดับเดียวกัน (แสดงตามรหัสสอบ)</p></div>
+        <button onclick="exportSubjectExcel()" class="px-5 py-3 bg-green-600 text-white rounded-xl font-bold shadow-md hover:bg-green-700 flex items-center gap-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>ดาวน์โหลด Excel (3 วิชา)</button>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-4">${progBtn('all', 'ทุกโครงการ')}${progs.map(p => progBtn(p, p)).join('')}</div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">${cards}</div>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="flex flex-wrap justify-between items-center gap-2 px-5 py-4 border-b border-gray-100">
+            <h3 class="font-bold text-gray-800">${sub.name} (เต็ม ${sub.max}) · ${subjectProg === 'all' ? 'ทุกโครงการ' : subjectProg} · ${ranked.length} คน</h3>
+            <label class="text-sm text-gray-600 flex items-center gap-2 cursor-pointer"><input type="checkbox" ${subjectHideZero ? 'checked' : ''} onchange="subjectHideZero=this.checked;renderAdminDashboard();"> ซ่อนคนที่ได้ 0 / ขาดสอบ (${zero} คน)</label>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-sm">
+            <thead><tr class="bg-gray-50 text-gray-500 text-xs"><th class="p-3 text-center w-16">ลำดับ</th><th class="p-3 text-left">รหัสสอบ</th><th class="p-3 text-left">ชื่อ-นามสกุล</th><th class="p-3 text-left hidden md:table-cell">โรงเรียนเดิม</th><th class="p-3 text-left">โครงการ</th><th class="p-3 text-center">คะแนน</th></tr></thead>
+            <tbody>${ranked.length ? ranked.map(r => `<tr class="border-t border-gray-50 ${r.rank <= 3 && r.v > 0 ? 'bg-amber-50/40' : ''}"><td class="p-3 text-center font-bold text-gray-700">${medal(r)} ${r.rank}</td><td class="p-3">${r.s.exam_id}</td><td class="p-3 font-medium text-gray-800">${r.s.full_name}</td><td class="p-3 text-gray-500 hidden md:table-cell">${r.s.previous_school || '-'}</td><td class="p-3">${r.s.choice_1 || '-'}</td><td class="p-3 text-center font-bold text-purple-700">${r.v}</td></tr>`).join('') : '<tr><td colspan="6" class="p-8 text-center text-gray-400">ไม่มีข้อมูล</td></tr>'}</tbody>
+        </table></div>
+    </div>`;
+}
+function exportSubjectExcel() {
+    const activeData = window.__subjectActive || [];
+    const base = subjectBase(activeData);
+    const wb = XLSX.utils.book_new();
+    const grade = adminTab === 'm1' ? 'ม.1' : 'ม.4';
+    const progName = subjectProg === 'all' ? 'ทุกโครงการ' : subjectProg;
+    SUBJECT_LIST.forEach(x => {
+        const rows = [[`คะแนนวิชา${x.name} (เต็ม ${x.max}) ระดับชั้น ${grade} ${progName}`], [], ['ลำดับ', 'รหัสสอบ', 'ชื่อ-นามสกุล', 'โรงเรียนเดิม', 'โครงการ', `คะแนน (${x.max})`]];
+        subjectRanked(base, x.key).filter(r => !subjectHideZero || r.v > 0).forEach(r => rows.push([r.rank, r.s.exam_id, r.s.full_name, r.s.previous_school || '', r.s.choice_1 || '', r.v]));
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 7 }, { wch: 10 }, { wch: 32 }, { wch: 28 }, { wch: 10 }, { wch: 10 }];
+        XLSX.utils.book_append_sheet(wb, ws, x.name);
+    });
+    XLSX.writeFile(wb, `คะแนนรายวิชา_${grade}_${progName}.xlsx`);
+}
 function renderRankingView(allStudents) {
     let processingData = allStudents;
     let isFilteredMode = false;
