@@ -233,7 +233,7 @@ return { isOk: false, error: { message: res.message } };
             <button type="button" onclick="switchAddTab('multiple')" id="tab-multiple" class="tab-btn flex-1 md:flex-none">เพิ่มหลายคน</button>
             <button type="button" onclick="switchAddTab('excel')" id="tab-excel" class="tab-btn flex-1 md:flex-none">Import ชื่อ</button>
             <button type="button" onclick="switchAddTab('score')" id="tab-score" class="tab-btn flex-1 md:flex-none text-purple-600 font-bold">Import คะแนน</button>
-            <button type="button" onclick="switchAddTab('practical')" id="tab-practical" class="tab-btn flex-1 md:flex-none text-indigo-600 font-bold">Import ปฏิบัติ</button>
+            <button type="button" onclick="switchAddTab('practical')" id="tab-practical" style="display:none" class="tab-btn flex-1 md:flex-none text-indigo-600 font-bold">Import ปฏิบัติ</button>
         </div>
 
         <div class="overflow-y-auto p-4 md:p-8 flex-1 bg-white">
@@ -328,7 +328,7 @@ return { isOk: false, error: { message: res.message } };
                     <label for="excel-upload-score" class="cursor-pointer block"><span class="block text-lg font-bold text-purple-700">เลือกไฟล์ Excel (คะแนน)</span><span class="block text-sm text-purple-500 mt-1">.xlsx หรือ .xls</span><input id="excel-upload-score" type="file" class="hidden" accept=".xlsx, .xls" onchange="handleExcelUpload(this, 'score')"></label>
                 </div>
                 <div class="mt-6 bg-purple-50 p-6 rounded-2xl border border-purple-100">
-                    <h4 class="font-bold text-purple-700 mb-2">คำแนะนำไฟล์คะแนน</h4><ul class="text-sm text-purple-800 space-y-1 ml-7 list-disc"><li>A: รหัสสอบ (ตรงกับในระบบ)</li><li>B: วิทยาศาสตร์ (เต็ม 40)</li><li>C: คณิตศาสตร์ (เต็ม 30)</li><li>D: ภาษาอังกฤษ (เต็ม 30)</li></ul>
+                    <h4 class="font-bold text-purple-700 mb-2">คำแนะนำไฟล์คะแนน</h4><ul class="text-sm text-purple-800 space-y-1 ml-7 list-disc"><li>A: รหัสสอบ (ตรงกับในระบบ)</li><li>B: วิทยาศาสตร์ (เต็ม 30)</li><li>C: คณิตศาสตร์ (เต็ม 30)</li><li>D: ภาษาอังกฤษ (เต็ม 40)</li></ul>
                 </div>
                 <div id="score-preview-area" class="mt-6 hidden">
                     <div class="flex justify-between items-center mb-3"><h4 class="font-bold text-gray-700 text-sm">ข้อมูลคะแนน (<span id="score-count">0</span> คน)</h4><button type="button" onclick="confirmExcelImport('score')" class="px-4 py-2 bg-purple-500 text-white rounded-lg font-bold text-sm shadow-md hover:bg-purple-600">อัปเดตคะแนน</button></div>
@@ -869,7 +869,7 @@ function renderAdminDashboard() {
 
     // --- คำนวณสถิติ ---
     const totalStudents = activeData.length;
-    const allScores = activeData.map(s => (parseFloat(s.total_score)||0) + (parseFloat(s.practical_score)||0));
+    const allScores = activeData.map(s => parseFloat(s.total_score)||0);
     const validScores = allScores.filter(score => score > 0);
     const maxScore = validScores.length > 0 ? Math.max(...validScores) : 0;
     const minScore = validScores.length > 0 ? Math.min(...validScores) : 0;
@@ -908,7 +908,7 @@ function renderAdminDashboard() {
                 
                 <button onclick="adminViewMode='ranking';rankingTab='all';renderAdminDashboard();toggleSidebar();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${adminViewMode==='ranking' ? 'bg-amber-50 text-amber-700 font-bold border-l-4 border-amber-500 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 font-medium'}"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>ประกาศผล/จัดลำดับ</button>
 
-                <button onclick="adminViewMode='interview';rankingTab='all';renderAdminDashboard();toggleSidebar();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${adminViewMode==='interview' ? 'bg-purple-50 text-purple-700 font-bold border-l-4 border-purple-500 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 font-medium'}"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>บันทึกคะแนนปฏิบัติ</button>
+                
             </div>
             <div class="p-4 border-t border-gray-100 shrink-0">
                 <button onclick="showAddStudentForm();toggleSidebar()" class="font-head w-full flex items-center justify-center gap-2 px-4 py-3 btn-primary rounded-xl font-semibold active:scale-95 transition-all mb-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>เพิ่มผู้เข้าสอบ</button>
@@ -1107,6 +1107,52 @@ function executeClearingHouse(students, quotaConfig) {
    
 // --- ฟังก์ชันย่อย 2: แสดงหน้าจัดลำดับ (Ranking View) ---
 // --- ฟังก์ชันย่อย 2: แสดงหน้าจัดลำดับ (Ranking View) ---
+
+// ===== จัดลำดับคะแนนดิบรายโครงการ: ตัวจริง 40 คน / สำรอง ม.1 40 คน, ม.4 30 คน =====
+// เรียงคะแนนรวมดิบ (100) มาก -> น้อย ถ้าคะแนนเท่ากัน เลขประจำตัวสอบน้อยกว่าขึ้นก่อน
+const RANK_MAIN = 40;
+const RANK_RESERVE = { m1: 40, m4: 30 };
+function rawTotal(s) {
+    const t = parseFloat(s.total_score);
+    if (!isNaN(t)) return t;
+    return (parseFloat(s.science_score)||0) + (parseFloat(s.math_score)||0) + (parseFloat(s.english_score)||0);
+}
+function compareExamId(a, b) {
+    const x = String(a.exam_id || '').trim(), y = String(b.exam_id || '').trim();
+    const nx = Number(x), ny = Number(y);
+    if (x !== '' && y !== '' && !isNaN(nx) && !isNaN(ny)) return nx - ny;
+    return x.localeCompare(y);
+}
+function compareRaw(a, b) {
+    const d = rawTotal(b) - rawTotal(a);
+    if (Math.abs(d) > 0.000001) return d;
+    return compareExamId(a, b);
+}
+function isPretestOnly(s, level) { return level === 'm1' && ['p4', 'p5'].includes(s.grade_level); }
+function rankProgramRaw(students, program, level) {
+    const reserve = RANK_RESERVE[level] || 0;
+    return students
+        .filter(s => !isPretestOnly(s, level) && String(s.choice_1 || '').trim() === program)
+        .sort(compareRaw)
+        .map((s, i) => {
+            const rank = i + 1;
+            let status_type, status_text;
+            if (rank <= RANK_MAIN) { status_type = 'pass'; status_text = 'ตัวจริง'; }
+            else if (rank <= RANK_MAIN + reserve) { status_type = 'reserve'; status_text = `สำรอง ลำดับที่ ${rank - RANK_MAIN}`; }
+            else { status_type = 'fail'; status_text = 'ไม่ผ่านเกณฑ์'; }
+            return { ...s, rank, status_type, status_text };
+        });
+}
+function rawStatusMap(students, level) {
+    const map = {};
+    Object.keys(quotas[level] || {}).forEach(p => {
+        rankProgramRaw(students, p, level).forEach(r => {
+            map[r.__backendId] = r.status_type === 'pass' ? `ตัวจริง ${p}` : (r.status_type === 'reserve' ? `สำรอง ${p} (${r.rank - RANK_MAIN})` : 'ไม่ผ่านเกณฑ์');
+        });
+    });
+    return map;
+}
+
 function renderRankingView(allStudents) {
     let processingData = allStudents;
     let isFilteredMode = false;
@@ -1163,16 +1209,17 @@ function renderRankingView(allStudents) {
 
     if (['all', 'filtered', 'pretest', 'pretest_p4', 'pretest_p5', 'pretest_p6'].includes(rankingTab)) {
         // === ภาพรวม (แสดงคะแนนดิบ) ===
-        scoreLabel = "คะแนนรวม (110)";
+        scoreLabel = "คะแนนรวม (100)";
         subScoreType = "(ดิบ)";
-        renderList = [...processingData].sort((a,b) => b.total_score - a.total_score).map((s, i) => {
-            const result = allocationResult[s.__backendId];
+        const statusMap = rawStatusMap(processingData, adminTab);
+        renderList = [...processingData].sort(compareRaw).map((s, i) => {
+            const st = isPretestOnly(s, adminTab) ? 'Pre-test' : (statusMap[s.__backendId] || 'ไม่ผ่านเกณฑ์');
             return {
                 ...s,
-                show_sci: s.science_score, show_math: s.math_score, show_eng: s.english_score,
-                display_score: s.total_score,
-                status_text: result ? `ติด ${result.program}` : 'ไม่ผ่านเกณฑ์',
-                got_program: result ? result.program : '-'
+                show_sci: parseFloat(s.science_score)||0, show_math: parseFloat(s.math_score)||0, show_eng: parseFloat(s.english_score)||0,
+                display_score: rawTotal(s),
+                status_text: st,
+                got_program: st
             };
         });
         // รันเลขลำดับภาพรวม
@@ -1182,70 +1229,20 @@ function renderRankingView(allStudents) {
             else { currentRank++; renderList[i].rank = currentRank; }
             
             // สีสถานะ
-            renderList[i].status_type = renderList[i].status_text.includes('ติด') ? 'pass' : 'fail';
+            renderList[i].status_type = renderList[i].status_text.startsWith('ตัวจริง') ? 'pass' : (renderList[i].status_text.startsWith('สำรอง') ? 'reserve' : 'fail');
         }
 
     } else {
-        // === แยกโครงการ (คำนวณใหม่ตามสัดส่วน) ===
+        // === แยกโครงการ: คะแนนดิบ ตัวจริง 40 / สำรอง (ม.1 40, ม.4 30) ===
         const targetProgram = { 'sm': 'S&M', 'gate': 'GATE', 'eis': 'EIS', 'sme': 'SME' }[rankingTab];
-        showQuota = (quotas[adminTab] && quotas[adminTab][targetProgram]) || 0;
-        scoreLabel = "คะแนนร้อยละ";
-        subScoreType = "(Weight)";
-
-        // 1. ดึงคนที่มีสิทธิ์ (เลือกโครงการนี้ และ ไม่ติดโครงการที่สูงกว่า)
-        renderList = processingData.filter(s => {
-            // ต้องเลือกโครงการนี้
-            const choseThis = (s.choice_1 === targetProgram || s.choice_2 === targetProgram || s.choice_3 === targetProgram);
-            if (!choseThis) return false;
-
-            // ต้องไม่ติดอันดับที่ดีกว่า (เช่น ดู GATE แต่ติด S&M ไปแล้ว -> ไม่เอามาแสดง)
-            if (gotHigherChoice(s, targetProgram)) return false;
-
-            return true;
-        });
-
-        // 2. คำนวณคะแนนตามสูตรของโครงการนี้ (Target Program)
-        renderList = renderList.map(s => {
-            const w_score = getWeightedScore(s, targetProgram); // ใช้สูตรโครงการนี้คำนวณทุกคน
-            const result = allocationResult[s.__backendId];
-            const isPass = result && result.program === targetProgram;
-
-            // คำนวณคะแนนย่อยเพื่อแสดงผล
-            let w_sci=0, w_math=0, w_eng=0;
-            const p = targetProgram.toLowerCase();
-            const sci=parseFloat(s.science_score)||0, math=parseFloat(s.math_score)||0, eng=parseFloat(s.english_score)||0;
-            
-            if (p.includes('s&m') || p.includes('sme')) { w_sci=sci*1; w_math=math*(40/30); w_eng=eng*0.5; }
-            else if (p.includes('gate')) { w_sci=sci*0.875; w_math=math*(35/30); w_eng=eng*0.75; }
-            else if (p.includes('eis')) { w_sci=sci*0.75; w_math=math*1; w_eng=eng*1; }
-
-            return {
-                ...s,
-                show_sci: w_sci, show_math: w_math, show_eng: w_eng,
-                display_score: w_score,
-                is_pass: isPass,
-                status_text: isPass ? 'ผ่านเกณฑ์โครงการ' : 'สำรอง'
-            };
-        });
-
-        // 3. เรียงลำดับตามคะแนนใหม่นี้ (มาก -> น้อย)
-        renderList.sort((a, b) => b.display_score - a.display_score);
-
-        // 4. รันเลขลำดับ
-        let currentRank = 1;
-        for (let i = 0; i < renderList.length; i++) {
-            if (i > 0) {
-                if (Math.abs(renderList[i].display_score - renderList[i-1].display_score) < 0.00001) {
-                    renderList[i].rank = renderList[i-1].rank;
-                } else {
-                    currentRank++;
-                    renderList[i].rank = currentRank;
-                }
-            } else {
-                renderList[i].rank = 1;
-            }
-            renderList[i].status_type = renderList[i].is_pass ? 'pass' : 'reserve';
-        }
+        showQuota = RANK_MAIN;
+        scoreLabel = "คะแนนรวม (100)";
+        subScoreType = "(ดิบ)";
+        renderList = rankProgramRaw(processingData, targetProgram, adminTab).map(s => ({
+            ...s,
+            show_sci: parseFloat(s.science_score)||0, show_math: parseFloat(s.math_score)||0, show_eng: parseFloat(s.english_score)||0,
+            display_score: rawTotal(s)
+        }));
     }
 
     let tabs = [];
@@ -1271,8 +1268,8 @@ function renderRankingView(allStudents) {
             <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">${title} ${adminTab==='m1'?'ม.1':'ม.4'}</h1>
             <p class="text-sm text-gray-500">
                 ${(isPretestMode || rankingTab === 'all' || rankingTab === 'filtered') 
-                    ? 'แสดงคะแนนดิบรายวิชา (เต็ม 40, 30, 40 รวม 110)' 
-                    : 'แสดงคะแนน <span class="font-bold text-lime-600">ตามสัดส่วนโครงการ (Weighted Score)</span> และจัดลำดับใหม่'
+                    ? 'แสดงคะแนนดิบรายวิชา (วิทย์ 30, คณิต 30, อังกฤษ 40 รวม 100)' 
+                    : `แสดงคะแนนดิบ (เต็ม 100) เฉพาะผู้เลือกโครงการนี้ <span class="font-bold text-lime-600">ตัวจริง ${RANK_MAIN} คน · สำรอง ${RANK_RESERVE[adminTab]} คน</span> · คะแนนเท่ากัน เลขประจำตัวสอบน้อยกว่าขึ้นก่อน${adminTab==='m1' ? ' · ไม่รวม ป.4–5' : ''}`
                 }
             </p>
             <div class="flex flex-wrap gap-2 mt-2">
@@ -1289,7 +1286,7 @@ function renderRankingView(allStudents) {
     <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
         <div class="p-4 bg-gray-50 border-b border-gray-100 flex justify-between items-center">
             <h3 class="font-bold text-gray-700">${(isPretestMode || rankingTab === 'all' || rankingTab === 'filtered') ? 'รายชื่อผู้เข้าสอบ' : 'รายชื่อผู้ผ่านเกณฑ์และสำรอง (เรียงตามคะแนน)'}</h3>
-            <div class="text-xs font-bold text-gray-400">จำนวน: ${renderList.length} คน ${(!isPretestMode && rankingTab!=='all' && rankingTab!=='filtered') ? `/ รับ ${showQuota}` : ''}</div>
+            <div class="text-xs font-bold text-gray-400">จำนวน: ${renderList.length} คน ${(!isPretestMode && rankingTab!=='all' && rankingTab!=='filtered') ? `/ ตัวจริง ${showQuota} · สำรอง ${RANK_RESERVE[adminTab]}` : ''}</div>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -1307,7 +1304,7 @@ function renderRankingView(allStudents) {
                 </thead>
                 <tbody class="divide-y divide-gray-50 text-sm">
                     ${renderList.length > 0 ? renderList.map(s => `
-                    <tr class="hover:bg-gray-50 transition-colors ${s.status_type === 'pass' ? 'bg-green-50/30' : ''}">
+                    <tr class="hover:bg-gray-50 transition-colors ${s.status_type === 'pass' ? 'bg-green-50/30' : (s.status_type === 'reserve' ? 'bg-orange-50/30' : '')}">
                         <td class="px-4 py-3 text-center font-bold text-gray-500">#${s.rank}</td>
                         <td class="px-4 py-3">
                             <div class="font-bold text-gray-700">${s.exam_id}</div>
@@ -1325,8 +1322,10 @@ function renderRankingView(allStudents) {
                         </td>
                         <td class="px-4 py-3 text-center">
                              ${s.status_type === 'pass'
-                                ? `<span class="px-3 py-1 rounded-full bg-green-100 text-green-700 font-bold text-xs shadow-sm">${s.status_text}</span>`
-                                : `<span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 font-bold text-xs shadow-sm">${s.status_text}</span>`
+                                ? `<span class="px-3 py-1 rounded-full bg-green-100 text-green-700 font-bold text-xs shadow-sm whitespace-nowrap">${s.status_text}</span>`
+                                : (s.status_type === 'reserve'
+                                    ? `<span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 font-bold text-xs shadow-sm whitespace-nowrap">${s.status_text}</span>`
+                                    : `<span class="px-3 py-1 rounded-full bg-gray-100 text-gray-500 font-bold text-xs whitespace-nowrap">${s.status_text}</span>`)
                             }
                         </td>
                     </tr>`).join('') : `<tr><td colspan="8" class="text-center py-8 text-gray-400">ไม่พบข้อมูล</td></tr>`}
@@ -1367,9 +1366,9 @@ function exportToWord() {
     let titleProgram = "";
 
     if (rankingTab === 'all' || isFilteredMode || isPretestMode) {
-        dataList = [...activeData].sort((a,b) => b.total_score - a.total_score).map((s, i) => ({
+        dataList = [...activeData].sort(compareRaw).map((s, i) => ({
             ...s, 
-            score_to_show: s.total_score,
+            score_to_show: rawTotal(s),
             raw_sci: parseFloat(s.science_score)||0,
             raw_math: parseFloat(s.math_score)||0,
             raw_eng: parseFloat(s.english_score)||0
@@ -1383,34 +1382,14 @@ function exportToWord() {
 
     } else {
         const targetProgram = { 'sm': 'S&M', 'gate': 'GATE', 'eis': 'EIS', 'sme': 'SME' }[rankingTab];
-        const getChoiceRank = (student, prog) => { if (student.choice_1 === prog) return 1; if (student.choice_2 === prog) return 2; if (student.choice_3 === prog) return 3; return 99; };
-        
-        dataList = activeData.filter(s => {
-            const targetRank = getChoiceRank(s, targetProgram);
-            if (targetRank === 99) return false;
-            const officialResult = allocationResult[s.__backendId];
-            if (officialResult && officialResult.program === targetProgram) return true;
-            const officialRank = officialResult ? getChoiceRank(s, officialResult.program) : 99;
-            return targetRank < officialRank; 
-        });
-
-        dataList = dataList.map(s => {
-            const officialResult = allocationResult[s.__backendId];
-            const isReal = officialResult && officialResult.program === targetProgram;
-            return { ...s, score_to_show: getWeightedScore(s, targetProgram), is_real: isReal, official_result: officialResult, choice_priority: getChoiceRank(s, targetProgram) };
-        });
-
-        // 🔥 แก้ไขการเรียงลำดับตรงนี้ 🔥
-        dataList.sort((a, b) => {
-            if (a.is_real && !b.is_real) return -1; if (!a.is_real && b.is_real) return 1;
-            return b.score_to_show - a.score_to_show;
-        });
+        dataList = rankProgramRaw(activeData, targetProgram, adminTab).filter(r => r.status_type !== 'fail').map(r => ({ ...r, score_to_show: rawTotal(r), program_ranked: true }));
         titleProgram = targetProgram;
     }
 
     if (dataList.length === 0) return showAlert('แจ้งเตือน', 'ไม่มีข้อมูลสำหรับออกรายงาน');
 
     let currentRank = 1;
+    if (!(dataList[0] && dataList[0].program_ranked)) {
     for (let i = 0; i < dataList.length; i++) {
         if (i > 0) {
             const scoreSame = Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) < 0.00001;
@@ -1426,6 +1405,7 @@ function exportToWord() {
                 dataList[i].status_text = other ? `สำรอง (ติด ${other.program})` : 'สำรอง';
             }
         }
+    }
     }
 
     let tableHeader = "";
@@ -1472,7 +1452,7 @@ function exportToWord() {
                 <td style="text-align:center;">${s.exam_id}</td>
                 <td>${s.full_name}</td>
                 <td>${s.previous_school || '-'}</td>
-                <td></td>
+                <td style="text-align:center;">${s.program_ranked ? s.status_text : ''}</td>
             </tr>
         `).join('');
     }
@@ -1519,10 +1499,10 @@ function renderStudentView() {
     if(!currentUser) return;
 
     // --- 1. ตั้งค่าคะแนนเต็ม (ตามที่แก้ไขล่าสุด) ---
-    const maxSci = 40; 
+    const maxSci = 30; 
     const maxMath = 30; 
     const maxEng = 40; 
-    const maxTotal = 110;
+    const maxTotal = 100;
 
     const sSci = parseFloat(currentUser.science_score)||0;
     const sMath = parseFloat(currentUser.math_score)||0;
@@ -1924,9 +1904,9 @@ function showInterviewForm(id, maxScore, programName) {
     };
 
     // คำนวณค่าที่จะแสดงใน Modal
-    const w_sci = getSubScore(s.science_score, 'sci', programName);
-    const w_math = getSubScore(s.math_score, 'math', programName);
-    const w_eng = getSubScore(s.english_score, 'eng', programName);
+    const w_sci = parseFloat(s.science_score) || 0;
+    const w_math = parseFloat(s.math_score) || 0;
+    const w_eng = parseFloat(s.english_score) || 0;
     
     // คะแนนรวมข้อเขียน (ร้อยละ)
     const written = w_sci + w_math + w_eng;
@@ -1960,7 +1940,7 @@ function showInterviewForm(id, maxScore, programName) {
             </div>
 
             <div class="p-6 -mt-6 bg-white rounded-t-[2rem] relative z-20">
-                <div class="mb-2 text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">ผลคะแนน (คิดเป็นสัดส่วนร้อยละ)</div>
+                <div class="mb-2 text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">ผลคะแนนข้อเขียน (คะแนนดิบ)</div>
                 <div class="grid grid-cols-3 gap-3 mb-4">
                     <div class="bg-blue-50 p-3 rounded-xl text-center border border-blue-100"><div class="text-xs text-blue-400 font-bold mb-1">วิทยาศาสตร์</div><div class="text-xl font-black text-blue-600">${w_sci.toFixed(2)}</div></div>
                     <div class="bg-red-50 p-3 rounded-xl text-center border border-red-100"><div class="text-xs text-red-400 font-bold mb-1">คณิตศาสตร์</div><div class="text-xl font-black text-red-600">${w_math.toFixed(2)}</div></div>
@@ -1968,7 +1948,7 @@ function showInterviewForm(id, maxScore, programName) {
                 </div>
 
                 <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex justify-between items-center mb-6 shadow-inner">
-                    <span class="text-sm font-bold text-gray-500">รวมข้อเขียน (100)</span>
+                    <span class="text-sm font-bold text-gray-500">รวมข้อเขียน (110)</span>
                     <span class="text-3xl font-black text-lime-600">${written.toFixed(2)}</span>
                 </div>
 
@@ -2149,13 +2129,14 @@ function exportRankingToExcel() {
 
     if (rankingTab === 'all' || isFilteredMode || isPretestMode) {
         // Mode: Raw Data
-        dataList = [...activeData].sort((a,b) => b.total_score - a.total_score).map((s, i) => ({
+        const statusMap = rawStatusMap(activeData, adminTab);
+        dataList = [...activeData].sort(compareRaw).map((s, i) => ({
             ...s, 
-            score_to_show: s.total_score,
+            score_to_show: rawTotal(s),
             raw_sci: parseFloat(s.science_score)||0,
             raw_math: parseFloat(s.math_score)||0,
             raw_eng: parseFloat(s.english_score)||0,
-            status_text: allocationResult[s.__backendId] ? `ติด ${allocationResult[s.__backendId].program}` : 'ไม่ผ่านเกณฑ์'
+            status_text: isPretestOnly(s, adminTab) ? 'Pre-test' : (statusMap[s.__backendId] || 'ไม่ผ่านเกณฑ์')
         }));
         
         let suffix = "RawData";
@@ -2170,30 +2151,11 @@ function exportRankingToExcel() {
         // Mode: แยกโครงการ (คำนวณใหม่)
         const targetProgram = { 'sm': 'S&M', 'gate': 'GATE', 'eis': 'EIS', 'sme': 'SME' }[rankingTab];
         
-        // 1. กรองคน
-        dataList = activeData.filter(s => {
-            const choseThis = (s.choice_1 === targetProgram || s.choice_2 === targetProgram || s.choice_3 === targetProgram);
-            if (!choseThis) return false;
-            // ตัดคนที่ได้อันดับดีกว่าออก
-            if (gotHigherChoice(s, targetProgram)) return false;
-            return true;
-        });
+        dataList = rankProgramRaw(activeData, targetProgram, adminTab).filter(r => r.status_type !== 'fail').map(r => ({
+            ...r, score_to_show: rawTotal(r), program_ranked: true,
+            raw_sci: parseFloat(r.science_score)||0, raw_math: parseFloat(r.math_score)||0, raw_eng: parseFloat(r.english_score)||0
+        }));
 
-        // 2. คำนวณคะแนน
-        dataList = dataList.map(s => {
-            const result = allocationResult[s.__backendId];
-            const isPass = result && result.program === targetProgram;
-            return {
-                ...s, 
-                score_to_show: getWeightedScore(s, targetProgram), // ใช้สูตรโครงการนี้
-                is_pass: isPass,
-                status_text: isPass ? 'ผ่านเกณฑ์โครงการ' : 'สำรอง'
-            };
-        });
-
-        // 3. เรียงตามคะแนน
-        dataList.sort((a, b) => b.score_to_show - a.score_to_show);
-        
         fileName = `ใบรายชื่อ_${adminTab}_${targetProgram}.xlsx`;
     }
 
@@ -2201,12 +2163,14 @@ function exportRankingToExcel() {
 
     // รันเลข
     let currentRank = 1;
+    if (!(dataList[0] && dataList[0].program_ranked)) {
     for (let i = 0; i < dataList.length; i++) {
         if (i > 0) {
             const scoreSame = Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) < 0.00001;
             if (scoreSame) dataList[i].rank = dataList[i-1].rank;
             else { currentRank++; dataList[i].rank = currentRank; }
         } else { dataList[i].rank = 1; }
+    }
     }
 
     let excelRows = [];
@@ -2217,7 +2181,9 @@ function exportRankingToExcel() {
         }));
     } else {
         excelRows = dataList.map(s => ({
-            'ลำดับ': s.rank, 'เลขประจำตัวสอบ': s.exam_id, 'ชื่อ-นามสกุล': s.full_name, 'โรงเรียน': s.previous_school, 'หมายเหตุ': ''
+            'ลำดับ': s.rank, 'เลขประจำตัวสอบ': s.exam_id, 'ชื่อ-นามสกุล': s.full_name, 'โรงเรียน': s.previous_school,
+            'วิทย์': parseFloat(s.science_score)||0, 'คณิต': parseFloat(s.math_score)||0, 'อังกฤษ': parseFloat(s.english_score)||0,
+            'รวม (100)': rawTotal(s).toFixed(2), 'สถานะ': s.status_text || ''
         }));
     }
 
@@ -2246,7 +2212,37 @@ function filterInterviewTable() {
         }
     });
 }
+
+// ===== รายชื่อสอบปฏิบัติ: ตัวจริง + สำรอง จากการจัดลำดับคะแนนดิบ (+ เพิ่ม/ลบ ด้วยมือ) =====
+// รวม = ข้อเขียนดิบ (110) + ปฏิบัติ  เรียงมาก -> น้อย  คะแนนเท่ากัน เลขประจำตัวสอบน้อยกว่าขึ้นก่อน
+function buildPracticalList(students, program, level) {
+    const reserve = RANK_RESERVE[level] || 0;
+    const eligible = new Set(rankProgramRaw(students, program, level).filter(r => r.status_type !== 'fail').map(r => r.__backendId));
+    const list = students.filter(s => {
+        const o = interviewOverrides[s.__backendId];
+        if (o) return o === program;
+        return eligible.has(s.__backendId);
+    }).map(s => {
+        const w_sci = parseFloat(s.science_score) || 0, w_math = parseFloat(s.math_score) || 0, w_eng = parseFloat(s.english_score) || 0;
+        const written = rawTotal(s);
+        const practical = parseFloat(s.practical_score) || 0;
+        return { ...s, w_sci, w_math, w_eng, written_score: written, practical_score: practical, grand_total: written + practical, is_manual: !!interviewOverrides[s.__backendId] };
+    }).sort((a, b) => {
+        const d = b.grand_total - a.grand_total;
+        if (Math.abs(d) > 0.000001) return d;
+        return compareExamId(a, b);
+    });
+    list.forEach((s, i) => {
+        s.final_rank = i + 1;
+        if (i < RANK_MAIN) { s.final_status = 'ตัวจริง'; s.is_pass = true; }
+        else if (i < RANK_MAIN + reserve) { s.final_status = `สำรอง ${i + 1 - RANK_MAIN}`; s.is_pass = false; }
+        else { s.final_status = 'ไม่ผ่านเกณฑ์'; s.is_pass = false; }
+    });
+    return list;
+}
+
 function renderInterviewView(allStudents) {
+    adminViewMode = 'ranking'; return renderRankingView(allStudents);
     const allocationResult = executeClearingHouse(allStudents, quotas[adminTab]);
     
     const availablePrograms = adminTab === 'm1' ? ['sm', 'gate', 'eis'] : ['sme', 'gate'];
@@ -2257,7 +2253,7 @@ function renderInterviewView(allStudents) {
     const targetProgramName = { 'sm': 'S&M', 'gate': 'GATE', 'eis': 'EIS', 'sme': 'SME' }[rankingTab];
     const practicalQuota = 40; 
     const maxPractical = (targetProgramName === 'S&M') ? 20 : 100;
-    const maxTotal = 100 + maxPractical;
+    const maxTotal = 110 + maxPractical;
     
     const getSubScore = (score, subject, program) => {
         const s = parseFloat(score) || 0;
@@ -2278,53 +2274,7 @@ function renderInterviewView(allStudents) {
         return s;
     };
 
-    let interviewList = allStudents.filter(s => {
-        const id = s.__backendId;
-        if (interviewOverrides[id]) {
-            if (interviewOverrides[id] === targetProgramName) return true;
-            return false;
-        }
-        const result = allocationResult[id];
-        return result && result.program === targetProgramName;
-    });
-
-    interviewList = interviewList.map(s => {
-        const w_sci = getSubScore(s.science_score, 'sci', targetProgramName);
-        const w_math = getSubScore(s.math_score, 'math', targetProgramName);
-        const w_eng = getSubScore(s.english_score, 'eng', targetProgramName);
-        const written = w_sci + w_math + w_eng;
-        const practical = parseFloat(s.practical_score) || 0;
-        return { 
-            ...s, w_sci, w_math, w_eng, 
-            written_score: written,
-            practical_score: practical, 
-            grand_total: written + practical,
-            is_manual: !!interviewOverrides[s.__backendId]
-        };
-    }).sort((a, b) => b.grand_total - a.grand_total);
-
-    let currentRank = 1;
-    for (let i = 0; i < interviewList.length; i++) {
-        if (i > 0) {
-            if (Math.abs(interviewList[i].grand_total - interviewList[i-1].grand_total) < 0.00001) {
-                interviewList[i].final_rank = interviewList[i-1].final_rank;
-            } else {
-                currentRank = i + 1;
-                interviewList[i].final_rank = currentRank;
-            }
-        } else {
-            interviewList[i].final_rank = 1;
-        }
-
-        if (interviewList[i].final_rank <= practicalQuota) {
-            interviewList[i].final_status = 'ตัวจริง';
-            interviewList[i].is_pass = true;
-        } else {
-            const reserveRank = interviewList[i].final_rank - practicalQuota;
-            interviewList[i].final_status = `สำรอง ${reserveRank}`;
-            interviewList[i].is_pass = false;
-        }
-    }
+    let interviewList = buildPracticalList(allStudents, targetProgramName, adminTab);
 
     const tabs = adminTab === 'm1' 
         ? [{ id: 'sm', label: 'S&M' }, { id: 'gate', label: 'GATE' }, { id: 'eis', label: 'EIS' }]
@@ -2367,7 +2317,7 @@ function renderInterviewView(allStudents) {
         <div class="p-6 bg-lime-50/50 border-b border-lime-100 flex justify-between items-center">
             <div>
                 <h3 class="font-bold text-lime-800 text-lg flex items-center gap-2"><span class="w-2 h-6 bg-lime-500 rounded-full inline-block"></span> โครงการ ${targetProgramName}</h3>
-                <p class="text-xs text-lime-600 mt-1 pl-4">คะแนนเต็ม: ข้อเขียน (100) + ปฏิบัติ (${maxPractical}) = ${maxTotal} | ตัวจริง: ${practicalQuota} คน</p>
+                <p class="text-xs text-lime-600 mt-1 pl-4">คะแนนเต็ม: ข้อเขียนคะแนนดิบ (110) + ปฏิบัติ (${maxPractical}) = ${maxTotal} | ตัวจริง: ${RANK_MAIN} คน · สำรอง: ${RANK_RESERVE[adminTab]} คน · คะแนนเท่ากัน เลขประจำตัวสอบน้อยกว่าขึ้นก่อน</p>
             </div>
             <div class="text-sm font-bold text-gray-500 bg-white px-4 py-2 rounded-xl shadow-sm">ผู้มีสิทธิ์สอบ: <span class="text-lime-600 text-lg">${interviewList.length}</span> คน</div>
         </div>
@@ -2382,10 +2332,10 @@ function renderInterviewView(allStudents) {
                         </th>
                         <th class="px-2 py-4 w-12 text-center border-b border-gray-100">ที่</th>
                         <th class="px-4 py-4 border-b border-gray-100">ผู้เข้าสอบ</th>
-                        <th class="px-2 py-4 text-center border-b border-gray-100 text-blue-500">วิทย์<br><span class="text-[10px] opacity-70">(Weight)</span></th>
-                        <th class="px-2 py-4 text-center border-b border-gray-100 text-red-500">คณิต<br><span class="text-[10px] opacity-70">(Weight)</span></th>
-                        <th class="px-2 py-4 text-center border-b border-gray-100 text-purple-500">อังกฤษ<br><span class="text-[10px] opacity-70">(Weight)</span></th>
-                        <th class="px-2 py-4 text-center border-b border-gray-100 bg-gray-50">ข้อเขียน<br>(100)</th>
+                        <th class="px-2 py-4 text-center border-b border-gray-100 text-blue-500">วิทย์<br><span class="text-[10px] opacity-70">(ดิบ)</span></th>
+                        <th class="px-2 py-4 text-center border-b border-gray-100 text-red-500">คณิต<br><span class="text-[10px] opacity-70">(ดิบ)</span></th>
+                        <th class="px-2 py-4 text-center border-b border-gray-100 text-purple-500">อังกฤษ<br><span class="text-[10px] opacity-70">(ดิบ)</span></th>
+                        <th class="px-2 py-4 text-center border-b border-gray-100 bg-gray-50">ข้อเขียน<br>(110)</th>
                         <th class="px-2 py-4 text-center border-b border-lime-100 bg-lime-50 text-lime-700">ปฏิบัติ<br>(${maxPractical})</th>
                         <th class="px-2 py-4 text-center border-b border-gray-100">รวม<br>(${maxTotal})</th>
                         <th class="px-2 py-4 text-center border-b border-gray-100">ผล</th>
@@ -2418,7 +2368,9 @@ function renderInterviewView(allStudents) {
                         <td class="px-2 py-4 text-center">
                             ${s.is_pass 
                                 ? `<span class="inline-block px-2 py-1 rounded-full bg-green-100 text-green-700 font-bold text-[10px] shadow-sm whitespace-nowrap">ตัวจริง</span>` 
-                                : `<span class="inline-block px-2 py-1 rounded-full bg-orange-100 text-orange-700 font-bold text-[10px] shadow-sm whitespace-nowrap">${s.final_status}</span>`
+                                : (s.final_status.startsWith('สำรอง')
+                                    ? `<span class="inline-block px-2 py-1 rounded-full bg-orange-100 text-orange-700 font-bold text-[10px] shadow-sm whitespace-nowrap">${s.final_status}</span>`
+                                    : `<span class="inline-block px-2 py-1 rounded-full bg-gray-100 text-gray-500 font-bold text-[10px] whitespace-nowrap">${s.final_status}</span>`)
                             }
                         </td>
                         <td class="px-4 py-4 text-center">
@@ -2616,7 +2568,7 @@ function exportInterviewToExcel() {
     
     const practicalQuota = 40; 
     const maxPractical = (targetProgramName === 'S&M') ? 20 : 100;
-    const maxTotal = 100 + maxPractical;
+    const maxTotal = 110 + maxPractical;
 
     // Helper คำนวณ Weight
     const getSubScore = (score, subject, program) => {
@@ -2638,55 +2590,8 @@ function exportInterviewToExcel() {
         return s;
     };
 
-    // 2. กรองรายชื่อ (ใช้ Logic Overrides)
-    let interviewList = activeData.filter(s => {
-        const id = s.__backendId;
-        if (interviewOverrides[id]) {
-            if (interviewOverrides[id] === targetProgramName) return true;
-            return false;
-        }
-        const result = allocationResult[id];
-        return result && result.program === targetProgramName;
-    });
-
-    // 3. คำนวณคะแนนใหม่
-    interviewList = interviewList.map(s => {
-        const w_sci = getSubScore(s.science_score, 'sci', targetProgramName);
-        const w_math = getSubScore(s.math_score, 'math', targetProgramName);
-        const w_eng = getSubScore(s.english_score, 'eng', targetProgramName);
-        
-        const written = w_sci + w_math + w_eng;
-        const practical = parseFloat(s.practical_score) || 0;
-        
-        return { 
-            ...s, w_sci, w_math, w_eng, 
-            written_score: written,
-            practical_score: practical, 
-            grand_total: written + practical
-        };
-    }).sort((a, b) => b.grand_total - a.grand_total);
-
-    // 4. คำนวณสถานะ
-    let currentRank = 1;
-    for (let i = 0; i < interviewList.length; i++) {
-        if (i > 0) {
-            if (Math.abs(interviewList[i].grand_total - interviewList[i-1].grand_total) < 0.00001) {
-                interviewList[i].final_rank = interviewList[i-1].final_rank;
-            } else {
-                currentRank = i + 1;
-                interviewList[i].final_rank = currentRank;
-            }
-        } else {
-            interviewList[i].final_rank = 1;
-        }
-
-        if (interviewList[i].final_rank <= practicalQuota) {
-            interviewList[i].final_status = 'ตัวจริง';
-        } else {
-            const reserveRank = interviewList[i].final_rank - practicalQuota;
-            interviewList[i].final_status = `สำรอง ${reserveRank}`;
-        }
-    }
+    // 2-4. รายชื่อ + คะแนน + สถานะ (คะแนนดิบ ตัวจริง/สำรอง)
+    let interviewList = buildPracticalList(activeData, targetProgramName, adminTab);
 
     if(interviewList.length === 0) return showAlert('แจ้งเตือน', 'ไม่มีข้อมูล');
 
@@ -2696,10 +2601,10 @@ function exportInterviewToExcel() {
         'รหัสสอบ': s.exam_id,
         'ชื่อ-สกุล': s.full_name,
         'โรงเรียน': s.previous_school || '-', // 🔥 เพิ่มตรงนี้ครับ 🔥
-        'วิทย์ (Weight)': s.w_sci.toFixed(2),
-        'คณิต (Weight)': s.w_math.toFixed(2),
-        'อังกฤษ (Weight)': s.w_eng.toFixed(2),
-        'รวมข้อเขียน (100)': s.written_score.toFixed(2),
+        'วิทย์ (ดิบ)': s.w_sci.toFixed(2),
+        'คณิต (ดิบ)': s.w_math.toFixed(2),
+        'อังกฤษ (ดิบ)': s.w_eng.toFixed(2),
+        'รวมข้อเขียน (110)': s.written_score.toFixed(2),
         [`คะแนนปฏิบัติ (${maxPractical})`]: s.practical_score.toFixed(2),
         [`รวมสุทธิ (${maxTotal})`]: s.grand_total.toFixed(2),
         'ผลการคัดเลือก': s.final_status
