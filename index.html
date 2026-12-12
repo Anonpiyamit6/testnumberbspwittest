@@ -1188,25 +1188,33 @@ function compareRaw(a, b) {
     return compareExamId(a, b);
 }
 function isPretestOnly(s, level) { return level === 'm1' && ['p4', 'p5'].includes(s.grade_level); }
+function assignTieRank(list, scoreOf) {
+    let rank = 0;
+    list.forEach((x, i) => {
+        if (i === 0 || Math.abs(scoreOf(x) - scoreOf(list[i - 1])) > 0.00001) rank = i + 1;
+        x.rank = rank;
+    });
+    return list;
+}
 function rankProgramRaw(students, program, level) {
     const reserve = RANK_RESERVE[level] || 0;
-    return students
+    return assignTieRank(students
         .filter(s => !isPretestOnly(s, level) && String(s.choice_1 || '').trim() === program)
         .sort(compareRaw)
         .map((s, i) => {
-            const rank = i + 1;
+            const pos = i + 1;
             let status_type, status_text;
-            if (rank <= RANK_MAIN) { status_type = 'pass'; status_text = 'ตัวจริง'; }
-            else if (rank <= RANK_MAIN + reserve) { status_type = 'reserve'; status_text = `สำรอง ลำดับที่ ${rank - RANK_MAIN}`; }
+            if (pos <= RANK_MAIN) { status_type = 'pass'; status_text = 'ตัวจริง'; }
+            else if (pos <= RANK_MAIN + reserve) { status_type = 'reserve'; status_text = `สำรอง ลำดับที่ ${pos - RANK_MAIN}`; }
             else { status_type = 'fail'; status_text = 'ไม่ผ่านเกณฑ์'; }
-            return { ...s, rank, status_type, status_text };
-        });
+            return { ...s, pos, status_type, status_text };
+        }), rawTotal);
 }
 function rawStatusMap(students, level) {
     const map = {};
     Object.keys(quotas[level] || {}).forEach(p => {
         rankProgramRaw(students, p, level).forEach(r => {
-            map[r.__backendId] = r.status_type === 'pass' ? `ตัวจริง ${p}` : (r.status_type === 'reserve' ? `สำรอง ${p} (${r.rank - RANK_MAIN})` : 'ไม่ผ่านเกณฑ์');
+            map[r.__backendId] = r.status_type === 'pass' ? `ตัวจริง ${p}` : (r.status_type === 'reserve' ? `สำรอง ${p} (${r.pos - RANK_MAIN})` : 'ไม่ผ่านเกณฑ์');
         });
     });
     return map;
@@ -1446,10 +1454,8 @@ function renderRankingView(allStudents) {
             };
         });
         // รันเลขลำดับภาพรวม
-        let currentRank = 1;
+        assignTieRank(renderList, x => x.display_score);
         for (let i = 0; i < renderList.length; i++) {
-            if (i > 0 && Math.abs(renderList[i].display_score - renderList[i-1].display_score) < 0.001) renderList[i].rank = renderList[i-1].rank;
-            else { currentRank++; renderList[i].rank = currentRank; }
             
             // สีสถานะ
             renderList[i].status_type = renderList[i].status_text.startsWith('ตัวจริง') ? 'pass' : (renderList[i].status_text.startsWith('สำรอง') ? 'reserve' : 'fail');
@@ -1615,10 +1621,8 @@ function exportToWord() {
     if (!(dataList[0] && dataList[0].program_ranked)) {
     for (let i = 0; i < dataList.length; i++) {
         if (i > 0) {
-            const scoreSame = Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) < 0.00001;
-            const statusSame = (!isPretestMode && !isFilteredMode && rankingTab !== 'all') ? (dataList[i].is_real === dataList[i-1].is_real) : true;
-            if (scoreSame && statusSame) dataList[i].rank = dataList[i-1].rank;
-            else { currentRank++; dataList[i].rank = currentRank; }
+            if (Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) >= 0.00001) currentRank = i + 1;
+            dataList[i].rank = currentRank;
         } else { dataList[i].rank = 1; }
         
         if (!isPretestMode && !isFilteredMode && rankingTab !== 'all') {
@@ -2680,9 +2684,8 @@ function exportRankingToExcel() {
     if (!(dataList[0] && dataList[0].program_ranked)) {
     for (let i = 0; i < dataList.length; i++) {
         if (i > 0) {
-            const scoreSame = Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) < 0.00001;
-            if (scoreSame) dataList[i].rank = dataList[i-1].rank;
-            else { currentRank++; dataList[i].rank = currentRank; }
+            if (Math.abs(dataList[i].score_to_show - dataList[i-1].score_to_show) >= 0.00001) currentRank = i + 1;
+            dataList[i].rank = currentRank;
         } else { dataList[i].rank = 1; }
     }
     }
