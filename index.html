@@ -270,10 +270,11 @@ return { isOk: false, error: { message: res.message } };
 
                     <div id="score-section" class="bg-amber-50/50 p-4 md:p-6 rounded-2xl border border-amber-100">
                         <h3 class="text-sm font-bold text-amber-600 mb-4 uppercase">คะแนนสอบ</h3>
-                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                             <div><label class="text-xs text-gray-500 font-semibold">วิทยาศาสตร์ (30)</label><input type="number" step="0.01" id="score-science" class="w-full px-3 py-2 rounded-lg border-gray-200 text-center font-bold text-lime-600 input-field"></div>
                             <div><label class="text-xs text-gray-500 font-semibold">คณิตศาสตร์ (30)</label><input type="number" step="0.01" id="score-math" class="w-full px-3 py-2 rounded-lg border-gray-200 text-center font-bold text-lime-600 input-field"></div>
                             <div><label class="text-xs text-gray-500 font-semibold">ภาษาอังกฤษ (40)</label><input type="number" step="0.01" id="score-english" class="w-full px-3 py-2 rounded-lg border-gray-200 text-center font-bold text-lime-600 input-field"></div>
+                            <div><label class="text-xs text-indigo-600 font-semibold" id="label-practical">ปฏิบัติ/สัมภาษณ์</label><input type="number" step="0.01" id="score-practical" class="w-full px-3 py-2 rounded-lg border-indigo-200 text-center font-bold text-indigo-600 input-field"></div>
                         </div>
                     </div>
 
@@ -311,12 +312,14 @@ return { isOk: false, error: { message: res.message } };
             <div id="view-score" class="hidden">
                 <div class="mb-4">
                     <p class="font-bold text-gray-700 text-sm mb-2">1) ไฟล์นี้เป็นคะแนนวิชาอะไร?</p>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="score-subject-picker">
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-2" id="score-subject-picker">
                         <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="science_score" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">วิทยาศาสตร์</span><span class="text-xs text-gray-500">เต็ม 30</span></label>
                         <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="math_score" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">คณิตศาสตร์</span><span class="text-xs text-gray-500">เต็ม 30</span></label>
                         <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="english_score" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">ภาษาอังกฤษ</span><span class="text-xs text-gray-500">เต็ม 40</span></label>
+                        <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="practical_score" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold text-indigo-700">ปฏิบัติ / สัมภาษณ์</span><span class="text-xs text-gray-500">กำหนดคะแนนเต็มเอง</span></label>
                         <label class="score-subj cursor-pointer border-2 rounded-xl p-3 text-center"><input type="radio" name="score-subject" value="all" class="hidden" onchange="setScoreSubject(this.value)"><span class="block font-bold">ครบ 3 วิชา</span><span class="text-xs text-gray-500">ไฟล์แบบเดิม</span></label>
                     </div>
+                    <div id="practical-max-box" class="hidden mt-3 bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-sm text-indigo-800 flex flex-wrap items-center gap-2">คะแนนเต็มของปฏิบัติ/สัมภาษณ์ <input type="number" min="1" step="any" id="practical-max" class="w-20 px-2 py-1 border border-indigo-300 rounded-lg text-center font-bold" onchange="setPracticalMax(this.value)"> คะแนน <span class="text-xs text-indigo-500">(ใช้ตรวจว่าคะแนนเกินหรือไม่ · ไม่นำไปรวมกับคะแนนข้อเขียน 100)</span></div>
                     <p class="font-bold text-gray-700 text-sm mt-4">2) เลือกไฟล์คะแนน</p>
                 </div>
                 <div class="border-2 border-dashed border-purple-200 bg-purple-50/30 rounded-2xl p-6 md:p-10 text-center hover:bg-purple-50 transition-colors cursor-pointer" id="drop-zone-score">
@@ -1228,7 +1231,8 @@ const SUBJECT_LIST = [
     { key: 'science_score', name: 'วิทยาศาสตร์', max: 30 },
     { key: 'math_score', name: 'คณิตศาสตร์', max: 30 },
     { key: 'english_score', name: 'ภาษาอังกฤษ', max: 40 },
-    { key: 'total', name: 'คะแนนรวม', max: 100 }
+    { key: 'total', name: 'คะแนนรวม', max: 100 },
+    { key: 'practical_score', name: 'ปฏิบัติ/สัมภาษณ์', get max() { return getPracticalMax(); } }
 ];
 let subjectTab = 'science_score', subjectProg = 'all', subjectGrade = 'all', subjectHideZero = false, subjectMedalFilter = 'all';
 const GRADE_NAME = { p4: 'ป.4', p5: 'ป.5', p6: 'ป.6', m1: 'ม.1', m2: 'ม.2', m3: 'ม.3', m4: 'ม.4' };
@@ -1349,7 +1353,7 @@ function renderSubjectView(allStudents) {
     </div>
     <div class="flex flex-wrap items-center gap-2 mb-3"><span class="text-xs font-bold text-gray-500 w-16">ระดับชั้น</span>${gradeBtn('all', 'ทุกชั้น (รวม)')}${grades.map(g => gradeBtn(g, GRADE_NAME[g] || g)).join('')}</div>
     <div class="flex flex-wrap items-center gap-2 mb-4"><span class="text-xs font-bold text-gray-500 w-16">โครงการ</span>${progBtn('all', 'ทุกโครงการ')}${progs.map(p => progBtn(p, p)).join('')}</div>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">${cards}</div>
+    <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">${cards}</div>
     <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 md:p-5 mb-6">
         <div class="flex flex-wrap items-center gap-3 mb-3"><span class="font-bold text-amber-800">🏅 เกณฑ์เหรียญ</span>${modeBtn('criterion', 'อิงเกณฑ์')}${modeBtn('group', 'อิงกลุ่ม')}<button onclick="medalCfg=JSON.parse(JSON.stringify(MEDAL_DEFAULT));medalCfg.mode='${medalCfg.mode}';saveMedalCfg();" class="text-xs text-amber-700 underline ml-auto">คืนค่าเริ่มต้น</button></div>
         <label class="flex items-center gap-2 text-sm font-bold text-gray-800 mb-3 cursor-pointer"><input type="checkbox" class="w-4 h-4" ${isAuto ? 'checked' : ''} onchange="medalCfg.auto[medalCfg.mode]=this.checked;saveMedalCfg();"> 🤖 ให้ระบบคำนวณเกณฑ์ให้อัตโนมัติ (แนะนำ) <span class="font-normal text-xs text-gray-500">คิดใหม่ทุกครั้งตามคะแนนจริงของวิชาที่เลือก</span></label>
@@ -1392,7 +1396,7 @@ function exportSubjectExcel() {
         ranked.forEach(r => rows.push([r.v > 0 ? r.drank : '-', r.s.exam_id, r.s.full_name, r.s.previous_school || '', r.s.choice_1 || '', r.v, MEDALS[r.medal].name]));
         const ws = XLSX.utils.aoa_to_sheet(rows);
         ws['!cols'] = [{ wch: 7 }, { wch: 10 }, { wch: 32 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 14 }];
-        XLSX.utils.book_append_sheet(wb, ws, x.name);
+        XLSX.utils.book_append_sheet(wb, ws, x.name.replace(/[\\/?*\[\]:]/g, '-'));
     });
     XLSX.writeFile(wb, `คะแนนรายวิชา_เหรียญ_${grade}_${progName.replace(/\s+/g, '_')}.xlsx`);
 }
@@ -1940,6 +1944,8 @@ function showEditForm(id) {
     document.getElementById('score-science').value = s.science_score;
     document.getElementById('score-math').value = s.math_score;
     document.getElementById('score-english').value = s.english_score;
+    document.getElementById('score-practical').value = parseFloat(s.practical_score) || '';
+    document.getElementById('label-practical').textContent = `ปฏิบัติ/สัมภาษณ์ (${getPracticalMax()})`;
     
     openModal();
 }
@@ -1970,7 +1976,8 @@ function handleSingleSubmit(e) {
         science_score: scores[2],
         english_score: scores[3],
         aptitude_score: scores[4],
-        total_score: scores.reduce((a,b)=>a+b,0)
+        total_score: scores.reduce((a,b)=>a+b,0),
+        practical_score: parseFloat(document.getElementById('score-practical').value) || 0
     };
     
     if (formMode === 'create' && studentsData.some(x => String(x.exam_id).trim() === String(data.exam_id).trim())) {
@@ -2094,10 +2101,14 @@ function parseStudentWorkbook(workbook) {
 
 
 // ===== นำเข้าคะแนนทีละวิชา (จับรหัสสอบ + คอลัมน์คะแนน) =====
-const SCORE_SUBJECTS = { science_score: { name: 'วิทยาศาสตร์', max: 30 }, math_score: { name: 'คณิตศาสตร์', max: 30 }, english_score: { name: 'ภาษาอังกฤษ', max: 40 } };
+function getPracticalMax() { const v = parseFloat(localStorage.getItem('practicalMax')); return v > 0 ? v : 100; }
+function setPracticalMax(v) { const n = parseFloat(v); if (n > 0) localStorage.setItem('practicalMax', n); if (scoreFileRows) renderScorePreview(); }
+const SCORE_SUBJECTS = { science_score: { name: 'วิทยาศาสตร์', max: 30 }, math_score: { name: 'คณิตศาสตร์', max: 30 }, english_score: { name: 'ภาษาอังกฤษ', max: 40 }, practical_score: { name: 'ปฏิบัติ/สัมภาษณ์', get max() { return getPracticalMax(); } } };
 let scoreSubject = null, scoreFileRows = null, scoreFileName = '', scoreFileInfo = '';
 function setScoreSubject(v) {
     scoreSubject = v;
+    document.getElementById('practical-max-box').classList.toggle('hidden', v !== 'practical_score');
+    document.getElementById('practical-max').value = getPracticalMax();
     document.querySelectorAll('#score-subject-picker .score-subj').forEach(l => {
         const on = l.querySelector('input').value === v;
         l.classList.toggle('border-purple-500', on); l.classList.toggle('bg-purple-50', on); l.classList.toggle('text-purple-700', on);
@@ -2374,7 +2385,13 @@ function confirmExcelImport(type) {
             window.dataSdk.updateScoresBulk(scoreDataCache).then(res => { 
                 setTimeout(() => { 
                     hideLoading(); 
-                    if(res.isOk) { closeModal(); showAlert('สำเร็จ', res.message); } 
+                    if(res.isOk) {
+                        closeModal();
+                        const chk = scoreSubject === 'practical_score' && scoreDataCache.find(r => r.practical_score > 0);
+                        const st = chk && studentsData.find(x => String(x.exam_id).trim() === chk.exam_id);
+                        if (chk && (!st || Math.abs((parseFloat(st.practical_score) || 0) - chk.practical_score) > 0.001)) showAlert('ยังบันทึกคะแนนปฏิบัติไม่ได้', 'ต้องอัปเดตโค้ด Google Apps Script เป็นตัวใหม่ก่อน (ไฟล์ "โค้ด Apps Script" ในโฟลเดอร์อัปโหลด) แล้วนำเข้าไฟล์นี้อีกครั้ง');
+                        else showAlert('สำเร็จ', res.message);
+                    } 
                     else { showAlert('ผิดพลาด', res.error.message); } 
                 }, 500); 
             }); 
